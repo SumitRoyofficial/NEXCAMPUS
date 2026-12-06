@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Form - NEXCAMPUS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .wizard-shell {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        .wizard-progress-wrap {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            height: 8px;
+            margin-bottom: 1.25rem;
+            overflow: hidden;
+        }
+        .wizard-progress-bar {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, #22d3ee, #818cf8, #e879f9);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+        .stepper-tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-tab {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 0.75rem 0.6rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .step-tab span {
+            display: block;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.72rem;
+            color: #22d3ee;
+            margin-bottom: 0.2rem;
+        }
+        .step-tab.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(129, 140, 248, 0.18));
+            border-color: rgba(34, 211, 238, 0.6);
+            color: #f8fafc;
+            box-shadow: 0 8px 20px rgba(34, 211, 238, 0.15);
+        }
+        .wizard-step {
+            display: none;
+            background: rgba(15, 23, 42, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            animation: fadeUp 0.35s ease;
+        }
+        .wizard-step.active {
+            display: block;
+        }
+        .step-heading {
+            margin-bottom: 1.4rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .step-heading h2 {
+            font-size: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+        .step-heading p {
+            color: #94a3b8;
+            font-size: 0.86rem;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .optional-tag {
+            font-size: 0.74rem;
+            color: #22d3ee;
+            font-weight: 500;
+        }
+        .wizard-shell input[type="text"] {
+            text-transform: uppercase;
+        }
+        .wizard-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .stepper-tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+            .wizard-step {
+                padding: 1.35rem;
+            }
+            .wizard-nav {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-links">
+            <a href="/user-portal">Dashboard</a>
+            {% if form_completed %}
+            <a href="/document-upload">Upload Documents</a>
+            {% endif %}
+            <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
+        </nav>
+        <a href="/" class="logo-box" title="NEXCAMPUS Home">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+        </a>
+    </header>
+
+    <main>
+        <div class="wizard-shell">
+            <div class="auth-header" style="margin-bottom: 1.35rem;">
+                
+                <h1><span class="gradient-text">Student Application Form</span></h1>
+                <p>Complete each step below to unlock Document Upload.</p>
+            </div>
+
+            {% if read_only %}<div class="alert alert-info">Application is currently <strong>{{ form_data.get('status') }}</strong> (Read-Only View).</div>{% endif %}
+            {% if saved_msg %}<div class="alert alert-success">{{ saved_msg }}</div>{% endif %}
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <div class="wizard-progress-wrap">
+                <div class="wizard-progress-bar" id="wizardProgress"></div>
+            </div>
+
+            <div class="stepper-tabs">
+                <div class="step-tab active" onclick="goToStep(0)"><span>STEP 01</span>Personal</div>
+                <div class="step-tab" onclick="goToStep(1)"><span>STEP 02</span>Academic</div>
+                <div class="step-tab" onclick="goToStep(2)"><span>STEP 03</span>Religion &amp; IDs</div>
+                <div class="step-tab" onclick="goToStep(3)"><span>STEP 04</span>Ration &amp; Voter</div>
+                <div class="step-tab" onclick="goToStep(4)"><span>STEP 05</span>Bank &amp; Submit</div>
+            </div>
+
+            <form method="POST" action="/application-form" id="appWizardForm" novalidate>
+                <input type="hidden" name="current_step" id="currentStepInput" value="{{ active_step|default(0) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <!-- STEP 1 -->
+                <div class="wizard-step active">
+                    <div class="step-heading">
+                        <h2>01. Personal Details</h2>
+                        <p>Enter applicant and parent names, Date of Birth, and Caste Category.</p>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="full_name">Applicant Full Name</label>
+                            <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="father_name">Father's Name</label>
+                            <input type="text" id="father_name" name="father_name" class="form-control" value="{{ form_data.get('father_name', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_name">Mother's Name</label>
+                            <input type="text" id="mother_name" name="mother_name" class="form-control" value="{{ form_data.get('mother_name', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="dob">Date of Birth (Calendar)</label>
+                            <input type="date" id="dob" name="dob" class="form-control" value="{{ form_data.get('dob', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="caste_category">Caste Category</label>
+                            <select id="caste_category" name="caste_category" class="form-control" required>
+                                {% set selected_caste = form_data.get('caste_category', '') %}
+                                <option value="">-- SELECT CASTE CATEGORY --</option>
+                                {% for c in ['GENERAL', 'OBC-A', 'OBC-B', 'SC', 'ST', 'EWS', 'OTHER'] %}
+                                <option value="{{ c }}" {% if selected_caste == c %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Permanent Address</label>
+                        <textarea id="address" name="address" rows="2" class="form-control" style="text-transform:uppercase; resize:vertical;" placeholder="WRITE YOUR FULL ADDRESS (HOUSE NO, STREET, VILLAGE/TOWN, POST OFFICE, AREA / LANDMARK)" required>{{ form_data.get('address', '') }}</textarea>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="state">Permanent State</label>
+                            <select id="state" name="state" class="form-control" onchange="populateDistricts()" required>
+                                <option value="">-- SELECT STATE --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="district">Permanent District</label>
+                            <select id="district" name="district" class="form-control" required>
+                                <option value="">-- SELECT DISTRICT --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pin_code">Permanent PIN Code</label>
+                            <input type="text" id="pin_code" name="pin_code" class="form-control" maxlength="6" placeholder="6 DIGITS" value="{{ form_data.get('pin_code', '') }}" required>
+                        </div>
+                    </div>
+                    <div style="margin: 1rem 0 0.8rem; padding: 0.75rem 1rem; border-radius: 12px; background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);">
+                        <label style="display:flex; align-items:center; gap:0.6rem; cursor:pointer; margin:0; font-size:0.9rem; font-weight:600; color:#22d3ee;">
+                            <input type="checkbox" id="sameAsPermanent" onchange="copyPermanentAddress()" style="width:17px; height:17px; accent-color:#22d3ee;">
+                            Communication Address is same as Permanent Address
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="comm_address">Communication Address</label>
+                        <textarea id="comm_address" name="comm_address" rows="2" class="form-control" style="text-transform:uppercase; resize:vertical;" placeholder="WRITE COMMUNICATION ADDRESS" required>{{ form_data.get('comm_address', '') }}</textarea>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="comm_state">Communication State</label>
+                            <select id="comm_state" name="comm_state" class="form-control" onchange="populateCommDistricts()" required>
+                                <option value="">-- SELECT STATE --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="comm_district">Communication District</label>
+                            <select id="comm_district" name="comm_district" class="form-control" required>
+                                <option value="">-- SELECT DISTRICT --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="comm_pin_code">Communication PIN Code</label>
+                            <input type="text" id="comm_pin_code" name="comm_pin_code" class="form-control" maxlength="6" placeholder="6 DIGITS" value="{{ form_data.get('comm_pin_code', '') }}" required>
+                        </div>
+                    </div>
+                    <div class="wizard-nav">
+                        <span></span>
+                        <button type="submit" onclick="return validateCurrentStep()" class="btn btn-primary">Save &amp; Continue &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: ACADEMIC DETAILS -->
+                <div class="wizard-step">
+                    <div class="step-heading">
+                        <h2>02. Academic Details</h2>
+                        <p>Enter your Student ID, College Name, and Higher Secondary Registration &amp; Roll Numbers.</p>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="student_id">Student ID</label>
+                            <input type="text" id="student_id" name="student_id" class="form-control" placeholder="ENTER STUDENT ID" value="{{ form_data.get('student_id', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="college_name">College Name</label>
+                            <input type="text" id="college_name" name="college_name" class="form-control" placeholder="ENTER COLLEGE NAME" value="{{ form_data.get('college_name', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="hs_reg_no">Higher Secondary Registration Number</label>
+                            <input type="text" id="hs_reg_no" name="hs_reg_no" class="form-control" value="{{ form_data.get('hs_reg_no', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="hs_roll_no">Higher Secondary Roll Number</label>
+                            <input type="text" id="hs_roll_no" name="hs_roll_no" class="form-control" value="{{ form_data.get('hs_roll_no', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="wizard-nav">
+                        <span></span>
+                        <button type="submit" onclick="return validateCurrentStep()" class="btn btn-primary">Save &amp; Continue &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="wizard-step">
+                    <div class="step-heading">
+                        <h2>03. Religion, Aadhaar &amp; PAN Details</h2>
+                        <p>Provide Religion, 12-digit Aadhaar, and 10-character PAN for Student, Father, and Mother.</p>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="student_religion">Student Religion</label>
+                            <select id="student_religion" name="student_religion" class="form-control" required>
+                                {% set sr = form_data.get('student_religion', '') %}
+                                <option value="">-- SELECT --</option>
+                                {% for r in ['HINDUISM', 'ISLAM', 'CHRISTIANITY', 'SIKHISM', 'BUDDHISM', 'JAINISM', 'OTHER'] %}
+                                <option value="{{ r }}" {% if sr == r %}selected{% endif %}>{{ r }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="father_religion">Father's Religion</label>
+                            <select id="father_religion" name="father_religion" class="form-control" required>
+                                {% set fr = form_data.get('father_religion', '') %}
+                                <option value="">-- SELECT --</option>
+                                {% for r in ['HINDUISM', 'ISLAM', 'CHRISTIANITY', 'SIKHISM', 'BUDDHISM', 'JAINISM', 'OTHER'] %}
+                                <option value="{{ r }}" {% if fr == r %}selected{% endif %}>{{ r }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_religion">Mother's Religion</label>
+                            <select id="mother_religion" name="mother_religion" class="form-control" required>
+                                {% set mr = form_data.get('mother_religion', '') %}
+                                <option value="">-- SELECT --</option>
+                                {% for r in ['HINDUISM', 'ISLAM', 'CHRISTIANITY', 'SIKHISM', 'BUDDHISM', 'JAINISM', 'OTHER'] %}
+                                <option value="{{ r }}" {% if mr == r %}selected{% endif %}>{{ r }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="student_aadhaar">Student Aadhaar Number</label>
+                            <input type="text" id="student_aadhaar" name="student_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ form_data.get('student_aadhaar', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="father_aadhaar">Father's Aadhaar Number</label>
+                            <input type="text" id="father_aadhaar" name="father_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ form_data.get('father_aadhaar', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_aadhaar">Mother's Aadhaar Number</label>
+                            <input type="text" id="mother_aadhaar" name="mother_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ form_data.get('mother_aadhaar', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="student_pan">Student PAN Card</label>
+                            <input type="text" id="student_pan" name="student_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ form_data.get('student_pan', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="father_pan">Father's PAN Card</label>
+                            <input type="text" id="father_pan" name="father_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ form_data.get('father_pan', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_pan">Mother's PAN Card</label>
+                            <input type="text" id="mother_pan" name="mother_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ form_data.get('mother_pan', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="wizard-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep()">&larr; Previous</button>
+                        <button type="submit" onclick="return validateCurrentStep()" class="btn btn-primary">Save &amp; Continue &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="wizard-step">
+                    <div class="step-heading">
+                        <h2>04. Ration Card &amp; Voter ID Details</h2>
+                        <p>Ration Card numbers and Parent Voter IDs are required; Student Voter ID is optional.</p>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="student_ration_card">Student Ration Card Number</label>
+                            <input type="text" id="student_ration_card" name="student_ration_card" class="form-control" value="{{ form_data.get('student_ration_card', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="father_ration_card">Father's Ration Card Number</label>
+                            <input type="text" id="father_ration_card" name="father_ration_card" class="form-control" value="{{ form_data.get('father_ration_card', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_ration_card">Mother's Ration Card Number</label>
+                            <input type="text" id="mother_ration_card" name="mother_ration_card" class="form-control" value="{{ form_data.get('mother_ration_card', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="student_voter_id">Student Voter ID <span class="optional-tag">(Optional)</span></label>
+                            <input type="text" id="student_voter_id" name="student_voter_id" class="form-control" placeholder="OPTIONAL" value="{{ form_data.get('student_voter_id', '') }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="father_voter_id">Father's Voter ID</label>
+                            <input type="text" id="father_voter_id" name="father_voter_id" class="form-control" placeholder="ENTER VOTER ID" value="{{ form_data.get('father_voter_id', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_voter_id">Mother's Voter ID</label>
+                            <input type="text" id="mother_voter_id" name="mother_voter_id" class="form-control" placeholder="ENTER VOTER ID" value="{{ form_data.get('mother_voter_id', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="wizard-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep()">&larr; Previous</button>
+                        <button type="submit" onclick="return validateCurrentStep()" class="btn btn-primary">Save &amp; Continue &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- STEP 4 -->
+                <div class="wizard-step">
+                    <div class="step-heading">
+                        <h2>05. Bank Account Details &amp; Final Save</h2>
+                        <p>Enter your Bank Name, Branch, Account Number, and 11-character IFSC Code.</p>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="bank_name">Bank Name</label>
+                            <input type="text" id="bank_name" name="bank_name" class="form-control" value="{{ form_data.get('bank_name', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="branch_name">Branch Name</label>
+                            <input type="text" id="branch_name" name="branch_name" class="form-control" value="{{ form_data.get('branch_name', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="bank_account_no">Bank Account Number</label>
+                            <input type="text" id="bank_account_no" name="bank_account_no" class="form-control" value="{{ form_data.get('bank_account_no', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ifsc_code">IFSC Code</label>
+                            <input type="text" id="ifsc_code" name="ifsc_code" class="form-control" maxlength="11" placeholder="SBIN0001234" value="{{ form_data.get('ifsc_code', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="wizard-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep()">&larr; Previous</button>
+                        <button type="submit" onclick="return validateCurrentStep()" class="btn btn-accent">Save &amp; Continue to Document Upload</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-banner">
+            <p class="footer-credit">
+                <span class="footer-label">Presented by:</span>
+                <span class="footer-highlight">DR. SUDHIR CHANDRA SUR INSTITUTE OF TECHNOLOGY AND SPORTS COMPLEX's 1st Year B.Tech in CSE Section D Students</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        let currentStep = {{ active_step|default(0) }};
+        const steps = document.querySelectorAll('.wizard-step');
+        const tabs = document.querySelectorAll('.step-tab');
+        const progress = document.getElementById('wizardProgress');
+
+        function validateStep(stepIdx) {
+            const inputs = steps[stepIdx].querySelectorAll('input[required], select[required]');
+            for (const el of inputs) {
+                if (!el.reportValidity()) return false;
+            }
+            return true;
+        }
+
+        function goToStep(index) {
+            if (index > currentStep) {
+                for (let i = currentStep; i < index; i++) {
+                    if (!validateStep(i)) return;
+                }
+            }
+            steps[currentStep].classList.remove('active');
+            tabs[currentStep].classList.remove('active');
+            currentStep = index;
+            steps[currentStep].classList.add('active');
+            tabs[currentStep].classList.add('active');
+            progress.style.width = ((currentStep + 1) * 20) + '%';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            const inputs = steps[currentStep].querySelectorAll('input[required], select[required]');
+            for (const el of inputs) {
+                if (!el.reportValidity()) return;
+            }
+            if (currentStep < steps.length - 1) goToStep(currentStep + 1);
+        }
+
+        function prevStep() {
+            if (currentStep > 0) goToStep(currentStep - 1);
+        }
+
+        document.querySelectorAll('.wizard-shell input[type="text"]').forEach((input) => {
+            input.value = input.value.toUpperCase();
+            input.addEventListener('input', function () {
+                const pos = this.selectionStart;
+                this.value = this.value.toUpperCase();
+                this.setSelectionRange(pos, pos);
+            });
+        });
+
+        const cStateEl = document.getElementById("comm_state");
+        const cDistEl = document.getElementById("comm_district");
+        const savedCState = "{{ form_data.get('comm_state', '') }}";
+        const savedCDistrict = "{{ form_data.get('comm_district', '') }}";
+        Object.keys(stateDistricts).forEach((st) => {
+            const o = document.createElement("option");
+            o.value = st; o.textContent = st;
+            if (st === savedCState) o.selected = true;
+            cStateEl.appendChild(o);
+        });
+        function populateCommDistricts(preselect) {
+            const st = cStateEl.value;
+            const target = preselect !== undefined ? preselect : savedCDistrict;
+            cDistEl.innerHTML = '<option value="">-- SELECT DISTRICT --</option>';
+            (stateDistricts[st] || []).forEach((d) => {
+                const o = document.createElement("option");
+                o.value = d; o.textContent = d;
+                if (d === target) o.selected = true;
+                cDistEl.appendChild(o);
+            });
+            if (st && st !== "OTHER") {
+                const o = document.createElement("option");
+                o.value = "OTHER"; o.textContent = "OTHER";
+                if (target === "OTHER") o.selected = true;
+                cDistEl.appendChild(o);
+            }
+        }
+        populateCommDistricts();
+        function copyPermanentAddress() {
+            if (document.getElementById("sameAsPermanent").checked) {
+                document.getElementById("comm_address").value = document.getElementById("address").value.toUpperCase();
+                cStateEl.value = stateEl.value;
+                populateCommDistricts(distEl.value);
+                document.getElementById("comm_pin_code").value = document.getElementById("pin_code").value;
+            }
+        }
+    </script>
+    <script>
+        const stateDistricts = {
+            "WEST BENGAL": ["ALIPURDUAR","BANKURA","BIRBHUM","COOCH BEHAR","DAKSHIN DINAJPUR","DARJEELING","HOOGHLY","HOWRAH","JALPAIGURI","JHARGRAM","KALIMPONG","KOLKATA","MALDA","MURSHIDABAD","NADIA","NORTH 24 PARGANAS","PASCHIM BARDHAMAN","PASCHIM MEDINIPUR","PURBA BARDHAMAN","PURBA MEDINIPUR","PURULIA","SOUTH 24 PARGANAS","UTTAR DINAJPUR"],
+            "ANDHRA PRADESH": ["ANANTAPUR","CHITTOOR","EAST GODAVARI","GUNTUR","KRISHNA","KURNOOL","VISAKHAPATNAM"],
+            "ASSAM": ["CACHAR","DIBRUGARH","JORHAT","KAMRUP","KAMRUP METROPOLITAN","NAGAON","SILCHAR","TINSUKIA"],
+            "BIHAR": ["ARARIA","BHAGALPUR","DARBHANGA","GAYA","KATIHAR","MUZAFFARPUR","NALANDA","PATNA","PURNIA"],
+            "DELHI": ["CENTRAL DELHI","EAST DELHI","NEW DELHI","NORTH DELHI","SOUTH DELHI","WEST DELHI"],
+            "GUJARAT": ["AHMEDABAD","GANDHINAGAR","RAJKOT","SURAT","VADODARA"],
+            "HARYANA": ["AMBALA","FARIDABAD","GURUGRAM","HISAR","KARNAL","PANIPAT","ROHTAK"],
+            "JHARKHAND": ["BOKARO","DEOGHAR","DHANBAD","EAST SINGHBHUM","HAZARIBAGH","RANCHI","WEST SINGHBHUM"],
+            "KARNATAKA": ["BENGALURU RURAL","BENGALURU URBAN","DAKSHINA KANNADA","MYSURU","UDUPI"],
+            "KERALA": ["ERNAKULAM","KANNUR","KOLLAM","KOZHIKODE","THIRUVANANTHAPURAM","THRISSUR"],
+            "MADHYA PRADESH": ["BHOPAL","GWALIOR","INDORE","JABALPUR","UJJAIN"],
+            "MAHARASHTRA": ["MUMBAI CITY","MUMBAI SUBURBAN","NAGPUR","NASHIK","PUNE","THANE"],
+            "ODISHA": ["BALASORE","CUTTACK","KHORDHA","PURI","SAMBALPUR","SUNDARGARH"],
+            "PUNJAB": ["AMRITSAR","JALANDHAR","LUDHIANA","MOHALI","PATIALA"],
+            "RAJASTHAN": ["AJMER","BIKANER","JAIPUR","JODHPUR","KOTA","UDAIPUR"],
+            "TAMIL NADU": ["CHENNAI","COIMBATORE","MADURAI","SALEM","TIRUCHIRAPPALLI"],
+            "TELANGANA": ["HYDERABAD","KARIMNAGAR","RANGAREDDY","WARANGAL"],
+            "TRIPURA": ["DHALAI","GOMATI","NORTH TRIPURA","SOUTH TRIPURA","WEST TRIPURA"],
+            "UTTAR PRADESH": ["AGRA","AYODHYA","GHAZIABAD","KANPUR NAGAR","LUCKNOW","MEERUT","NOIDA","VARANASI"],
+            "UTTARAKHAND": ["DEHRADUN","HARIDWAR","NAINITAL"],
+            "OTHER": ["OTHER"]
+        };
+        const stateEl = document.getElementById("state");
+        const distEl = document.getElementById("district");
+        const savedState = "{{ form_data.get('state', '') }}";
+        const savedDistrict = "{{ form_data.get('district', '') }}";
+        Object.keys(stateDistricts).forEach((st) => {
+            const o = document.createElement("option");
+            o.value = st; o.textContent = st;
+            if (st === savedState) o.selected = true;
+            stateEl.appendChild(o);
+        });
+        function populateDistricts() {
+            const st = stateEl.value;
+            distEl.innerHTML = '<option value="">-- SELECT DISTRICT --</option>';
+            (stateDistricts[st] || []).forEach((d) => {
+                const o = document.createElement("option");
+                o.value = d; o.textContent = d;
+                if (d === savedDistrict) o.selected = true;
+                distEl.appendChild(o);
+            });
+            if (st && st !== "OTHER") {
+                const o = document.createElement("option");
+                o.value = "OTHER"; o.textContent = "OTHER";
+                if (savedDistrict === "OTHER") o.selected = true;
+                distEl.appendChild(o);
+            }
+        }
+        populateDistricts();
+        document.querySelectorAll('.wizard-shell textarea').forEach((ta) => {
+            ta.value = ta.value.toUpperCase();
+            ta.addEventListener('input', function() { this.value = this.value.toUpperCase(); });
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>
+{% if read_only %}<script>document.querySelectorAll('#appWizardForm input, #appWizardForm select, #appWizardForm textarea').forEach(el => el.disabled = true); document.querySelectorAll('#appWizardForm button[type="submit"]').forEach(b => b.style.display = 'none');</script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Upload - NEXCAMPUS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .upload-shell {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1.15rem;
+            margin-bottom: 1.75rem;
+        }
+        .doc-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 1.3rem;
+            backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+        .doc-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            margin-bottom: 0.25rem;
+        }
+        .doc-meta {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .file-input {
+            width: 100%;
+            font-size: 0.84rem;
+            color: #cbd5e1;
+        }
+        .selected-name {
+            font-size: 0.78rem;
+            color: #38bdf8;
+            word-break: break-all;
+        }
+        .bottom-right-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-links">
+            <a href="/user-portal">Dashboard</a>
+            <a href="/document-upload" class="active">Upload Documents</a>
+            <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
+        </nav>
+        <a href="/" class="logo-box" title="NEXCAMPUS Home">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+        </a>
+    </header>
+
+    <main>
+        <div class="upload-shell">
+            <div class="auth-header" style="margin-bottom: 1.75rem;">
+                <span class="badge">STEP 2 OF 2 &bull; PDF ONLY &bull; MAX 400 KB EACH</span>
+                <h1><span class="gradient-text">Document Upload</span></h1>
+                <p>Reference No: <strong>{{ application['reference_number'] }}</strong> &bull; Caste Category: <strong>{{ application['caste_category'] }}</strong></p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            {% if success %}
+            <div class="alert alert-success">{{ success }}</div>
+            {% endif %}
+
+            <div class="doc-grid">
+                {% for doc in doc_list %}
+                <div class="doc-card">
+                    <div>
+                        <h3>
+                            {{ doc.name }}
+                            {% if not doc.required %}
+                            <span style="font-size: 0.75rem; color: #38bdf8;">(Optional)</span>
+                            {% endif %}
+                        </h3>
+                        <p class="doc-meta">PDF format only &bull; Max 400 KB</p>
+                    </div>
+
+                    {% if doc.uploaded %}
+                    <div>
+                        <span class="status-pill pill-green">Uploaded</span>
+                        <p class="doc-meta" style="margin-top: 0.4rem;">File: {{ doc.uploaded['original_filename'] }} ({{ (doc.uploaded['file_size'] / 1024)|round(1) }} KB)</p>
+                        <p class="doc-meta">Verification: <strong>{{ doc.status }}</strong></p>
+                    </div>
+                    {% else %}
+                    <div>
+                        <span class="status-pill pill-yellow">Not Uploaded</span>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="/document-upload" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="doc_type" value="{{ doc.name }}">
+                        <input type="file" name="document_file" accept=".pdf,application/pdf" class="file-input"
+                               onchange="showFileName(this, 'fname-{{ loop.index }}')" required>
+                        <p id="fname-{{ loop.index }}" class="selected-name" style="margin: 0.45rem 0;"></p>
+                        <button type="submit" class="btn btn-secondary btn-full" style="padding: 0.6rem;">
+                            {{ 'Replace PDF' if doc.uploaded else 'Upload PDF' }}
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if all_required_uploaded %}
+            <div class="bottom-right-bar">
+                <form method="POST" action="/submit-application">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                Upload all required PDF documents above to unlock the <strong>Submit Application</strong> button.
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-banner">
+            <p class="footer-credit">
+                <span class="footer-label">Presented by:</span>
+                <span class="footer-highlight">DR. SUDHIR CHANDRA SUR INSTITUTE OF TECHNOLOGY AND SPORTS COMPLEX's 1st Year B.Tech in CSE Section D Students</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        function showFileName(input, targetId) {
+            const label = document.getElementById(targetId);
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+                const sizeKb = (file.size / 1024).toFixed(1);
+                if (file.size > 400 * 1024) {
+                    label.textContent = "Too large: " + file.name + " (" + sizeKb + " KB > 400 KB limit)";
+                    label.style.color = "#fca5a5";
+                } else {
+                    label.textContent = "Selected: " + file.name + " (" + sizeKb + " KB)";
+                    label.style.color = "#38bdf8";
+                }
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>
+</body>
+</html>

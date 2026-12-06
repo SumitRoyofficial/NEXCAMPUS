@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - NEXCAMPUS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/user-login">User Login</a>
+            <a href="/admin-login" class="active">Admin Login</a>
+            <a href="/register">Register</a>
+        </nav>
+        <a href="/" class="logo-box" title="NEXCAMPUS Home">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+        </a>
+    </header>
+
+    <main>
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <span class="badge badge-admin">ADMINISTRATION PORTAL</span>
+                    <h1>Admin Login</h1>
+                    <p>Restricted access for authorized NEXCAMPUS admins</p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                {% if message %}
+                <div class="alert alert-info">{{ message }}</div>
+                {% endif %}
+
+                <form method="POST" action="/admin-login">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="admin_id">Admin ID</label>
+                        <input type="text" id="admin_id" name="admin_id" class="form-control" placeholder="Enter your Admin ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="admin_password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="admin_password" name="password" class="form-control" placeholder="Enter your password" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('admin_password', this)">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="admin_captcha">Security CAPTCHA</label>
+                        <div class="captcha-box">
+                            <div class="captcha-question">{{ captcha_question|safe }}</div>
+                            <a href="/admin-login" class="captcha-refresh">Refresh</a>
+                        </div>
+                        <input type="text" id="admin_captcha" name="captcha" class="form-control" placeholder="Enter the 5-character code above" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent btn-full">Login</button>
+                </form>
+
+                <div class="auth-footer-links">
+                    <p>Are you a student applicant? <a href="/user-login">Go to User Login</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-banner">
+            <p class="footer-credit">
+                <span class="footer-label">Presented by:</span>
+                <span class="footer-highlight">DR. SUDHIR CHANDRA SUR INSTITUTE OF TECHNOLOGY AND SPORTS COMPLEX's 1st Year B.Tech in CSE Section D Students</span>
+            </p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

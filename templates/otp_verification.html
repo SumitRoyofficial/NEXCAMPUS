@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification - NEXCAMPUS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/user-login" class="active">User Login</a>
+        </nav>
+        <a href="/" class="logo-box" title="NEXCAMPUS Home">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+        </a>
+    </header>
+
+    <main>
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <span class="badge">2-STEP VERIFICATION</span>
+                    <h1>Verify Login OTP</h1>
+                    <p>Enter the 6-digit OTP sent to <strong>{{ masked_gmail }}</strong></p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                {% if message %}
+                <div class="alert alert-info">{{ message }}</div>
+                {% endif %}
+
+                <form method="POST" action="/otp-verification">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="login_otp">6-Digit OTP</label>
+                        <input type="text" id="login_otp" name="otp" class="form-control" maxlength="6" placeholder="Enter 6-digit OTP" required>
+                        <p class="field-hint">Expires in: <strong id="login-timer">03:00</strong></p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Verify &amp; Enter Dashboard</button>
+                </form>
+
+                <form method="POST" action="/resend-login-otp" style="margin-top: 0.9rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-full">Resend OTP</button>
+                </form>
+
+                <div class="auth-footer-links">
+                    <p><a href="/user-login">Back to User Login</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-banner">
+            <p class="footer-credit">
+                <span class="footer-label">Presented by:</span>
+                <span class="footer-highlight">DR. SUDHIR CHANDRA SUR INSTITUTE OF TECHNOLOGY AND SPORTS COMPLEX's 1st Year B.Tech in CSE Section D Students</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        let secondsLeft = 180;
+        const timerEl = document.getElementById("login-timer");
+        const interval = setInterval(() => {
+            secondsLeft--;
+            if (secondsLeft <= 0) {
+                clearInterval(interval);
+                timerEl.textContent = "Expired";
+                return;
+            }
+            const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+            const s = String(secondsLeft % 60).padStart(2, "0");
+            timerEl.textContent = m + ":" + s;
+        }, 1000);
+    </script>
+</body>
+</html>

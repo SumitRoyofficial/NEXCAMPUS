@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Application - NEXCAMPUS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-links">
+            <a href="/admin-portal" class="active">Admin Dashboard</a>
+            <a href="/">Home</a>
+            <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
+        </nav>
+        <a href="/" class="logo-box" title="NEXCAMPUS Home">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+        </a>
+    </header>
+
+    <main>
+        <div class="dashboard-top">
+            <div>
+                <span class="badge badge-admin">APPLICATION REVIEW</span>
+                <h1>{{ application['full_name'] if application else user['full_name'] }}</h1>
+                <p>User ID: <strong>{{ user['user_id'] }}</strong> &bull; Ref: <strong>{{ application['reference_number'] if application else 'Not Created' }}</strong></p>
+            </div>
+            <a href="/admin-portal" class="btn btn-secondary">Back to Admin Dashboard</a>
+        </div>
+
+        {% if error_msg %}<div class="alert alert-error">{{ error_msg }}</div>{% endif %}
+        {% if status_msg %}
+        <div class="alert alert-info">{{ status_msg }}</div>
+        {% endif %}
+
+        {% if not application %}
+        <div class="panel-card">
+            <p style="color: #94a3b8;">This student has not filled out the Application Form yet.</p>
+        </div>
+        {% else %}
+        <div class="panel-card" style="margin-bottom: 1.5rem;">
+            <div class="panel-header">
+                <h2>Submitted Application Details</h2>
+                <span class="status-pill {{ 'pill-green' if application['status'] == 'Approved' else ('pill-red' if application['status'] == 'Rejected' else 'pill-yellow') }}">
+                    {{ application['status'] }}
+                </span>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <tbody>
+                        <tr><th>Full Name</th><td>{{ application['full_name'] }}</td><th>Date of Birth</th><td>{{ application['dob'] }}</td></tr>
+                        <tr><th>Student ID</th><td>{{ application['student_id'] or '-' }}</td><th>College Name</th><td>{{ application['college_name'] or '-' }}</td></tr>
+                        <tr><th>Father's Name</th><td>{{ application['father_name'] }}</td><th>Mother's Name</th><td>{{ application['mother_name'] }}</td></tr>
+                        <tr><th>H.S. Reg No.</th><td>{{ application['hs_reg_no'] }}</td><th>H.S. Roll No.</th><td>{{ application['hs_roll_no'] }}</td></tr>
+                        <tr><th>Caste Category</th><td>{{ application['caste_category'] }}</td><th>Religions (S/F/M)</th><td>{{ application['student_religion'] }} / {{ application['father_religion'] }} / {{ application['mother_religion'] }}</td></tr>
+                        <tr><th>Aadhaar (S/F/M)</th><td>{{ application['student_aadhaar'] }} / {{ application['father_aadhaar'] }} / {{ application['mother_aadhaar'] }}</td><th>PAN (S/F/M)</th><td>{{ application['student_pan'] }} / {{ application['father_pan'] }} / {{ application['mother_pan'] }}</td></tr>
+                        <tr><th>Ration Card (S/F/M)</th><td>{{ application['student_ration_card'] }} / {{ application['father_ration_card'] }} / {{ application['mother_ration_card'] }}</td><th>Voter ID (Optional)</th><td>{{ application['student_voter_id'] or '-' }} / {{ application['father_voter_id'] or '-' }} / {{ application['mother_voter_id'] or '-' }}</td></tr>
+                        <tr><th>Bank &amp; Branch</th><td>{{ application['bank_name'] }} ({{ application['branch_name'] }})</td><th>Account / IFSC</th><td>{{ application['bank_account_no'] }} / {{ application['ifsc_code'] }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom: 1.5rem;">
+            <div class="panel-header">
+                <h2>Document Verification</h2>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>File</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in doc_items %}
+                        <tr>
+                            <td>
+                                <strong>{{ doc.name }}</strong>
+                                {% if doc.required %}
+                                <span style="font-size: 0.75rem; color: #38bdf8;">(Required)</span>
+                                {% else %}
+                                <span style="font-size: 0.75rem; color: #94a3b8;">(Optional)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if doc.uploaded %}
+                                <a href="/admin/view-document/{{ user['user_id'] }}/{{ doc.name }}" target="_blank" class="btn-sm btn-approve" style="text-decoration:none;">Open PDF</a>
+                                {% else %}
+                                <span style="color: #94a3b8;">Not Uploaded</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if doc.status == 'Verified' %}
+                                <span class="status-pill pill-green">&#10003; Verified</span>
+                                {% elif doc.status == 'Rejected' %}
+                                <span class="status-pill pill-red">&#10007; Rejected</span>
+                                {% elif doc.status == 'Submitted' %}
+                                <span class="status-pill pill-yellow">Submitted</span>
+                                {% else %}
+                                <span class="status-pill pill-gray">{{ doc.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if doc.uploaded %}
+                                <div class="action-group">
+                                    <form method="POST" action="/admin/verify-document/{{ user['user_id'] }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="doc_type" value="{{ doc.name }}">
+                                        <input type="hidden" name="decision" value="Verified">
+                                        <button type="submit" class="btn-sm btn-approve">Verify</button>
+                                    </form>
+                                    <form method="POST" action="/admin/verify-document/{{ user['user_id'] }}" style="display:flex; gap:0.3rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="doc_type" value="{{ doc.name }}">
+                                        <input type="hidden" name="decision" value="Rejected">
+                                        <input type="text" name="reason" placeholder="Reason" class="form-control" style="padding:0.25rem 0.5rem; font-size:0.75rem; width:120px;">
+                                        <button type="submit" class="btn-sm btn-danger">Reject</button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <h2 style="font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem;">Final Application Decision</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+                {% if all_required_verified %}
+                <form method="POST" action="/admin/application-decision/{{ user['user_id'] }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="decision" value="Approved">
+                    <button type="submit" class="btn btn-primary">Approve Complete Application &amp; Generate PDF</button>
+                </form>
+                {% else %}
+                <button type="button" class="btn btn-secondary" disabled style="opacity: 0.45; cursor: not-allowed;">
+                    Verify All Required Documents First to Approve
+                </button>
+                {% endif %}
+
+                <form method="POST" action="/admin/application-decision/{{ user['user_id'] }}" style="display:flex; gap:0.5rem; flex-wrap:wrap; flex:1;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="decision" value="Rejected">
+                    <input type="text" name="rejection_reason" class="form-control" placeholder="Enter rejection / correction reason..." style="flex:1; min-width:220px;" required>
+                    <button type="submit" class="btn btn-accent">Reject / Request Correction</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-banner">
+            <p class="footer-credit">
+                <span class="footer-label">Presented by:</span>
+                <span class="footer-highlight">DR. SUDHIR CHANDRA SUR INSTITUTE OF TECHNOLOGY AND SPORTS COMPLEX's 1st Year B.Tech in CSE Section D Students</span>
+            </p>
+        </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>
+</body>
+</html>
