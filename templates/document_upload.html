@@ -54,6 +54,12 @@
     </style>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+<!-- MOBILE_CSS_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v='4') }}">
+<!-- MOBILE_CSS_END -->
+<!-- THEME_V2_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme_v2.css', v='4') }}">
+<!-- THEME_V2_END -->
 </head>
 <body>
     <header class="site-header">
@@ -68,6 +74,23 @@
     </header>
 
     <main>
+<!-- STUDENT_SHELL_OPEN -->
+<div class="student-shell">
+  <aside class="student-sidebar">
+    <div class="sidebar-title">Student Portal</div>
+    <nav class="sidebar-nav">
+      <a href="/user-portal" class="sidebar-link ">Dashboard</a>
+      <a href="/application-form" class="sidebar-link ">5-Step Form</a>
+      <a href="/document-upload" class="sidebar-link active">Upload Docs</a>
+      <a href="/download-application" class="sidebar-link">Receipt PDF</a>
+      <form method="POST" action="/logout" style="margin:0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sidebar-logout">Logout</button>
+      </form>
+    </nav>
+  </aside>
+  <div class="student-main">
+<!-- STUDENT_MAIN_OPEN -->
         <div class="upload-shell">
             <div class="auth-header" style="margin-bottom: 1.75rem;">
                 <span class="badge">STEP 2 OF 2 &bull; PDF ONLY &bull; MAX 400 KB EACH</span>
@@ -135,7 +158,8 @@
             </div>
             {% endif %}
         </div>
-    </main>
+    </div></div><!-- STUDENT_SHELL_CLOSE -->
+</main>
 
     <footer class="site-footer">
         <div class="footer-banner">

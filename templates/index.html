@@ -449,6 +449,12 @@
             backdrop-filter: blur(4px) !important;
         }
     </style>
+<!-- MOBILE_CSS_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v='4') }}">
+<!-- MOBILE_CSS_END -->
+<!-- THEME_V2_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme_v2.css', v='4') }}">
+<!-- THEME_V2_END -->
 </head>
 <body>
     <header class="site-header">
@@ -488,7 +494,14 @@
             </div>
         </section>
 
-        <section id="about" class="bento-about">
+        <!-- ONBOARDING_STRIP_START -->
+<div class="onboard-strip">
+  <div class="onboard-step"><div class="onboard-num">1</div><div><h4>Verify Gmail</h4><p>Create your ID with instant OTP</p></div></div>
+  <div class="onboard-step"><div class="onboard-num">2</div><div><h4>5-Step Form & PDFs</h4><p>Complete details & upload docs</p></div></div>
+  <div class="onboard-step"><div class="onboard-num">3</div><div><h4>Approved PDF</h4><p>Track review & download receipt</p></div></div>
+</div>
+<!-- ONBOARDING_STRIP_END -->
+<section id="about" class="bento-about">
             <div class="about-top">
                 <div>
                     <span class="badge" style="margin-bottom:0.75rem;">WHY NEXCAMPUS</span>

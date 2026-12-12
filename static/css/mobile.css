@@ -1,0 +1,226 @@
+.logo-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: auto !important;
+}
+.logo-box img {
+  height: 48px !important;
+  width: auto !important;
+}
+@media (max-width: 768px) {
+  .logo-box img {
+    height: 42px !important;
+  }
+}
+
+header.site-header, .site-header {
+  background: rgba(6, 12, 28, 0.28) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* NEXCAMPUS Mobile Responsive Layer */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  html {
+    background: #060c1c !important;
+  }
+  body {
+    background-attachment: fixed !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .site-header {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+
+  .site-header .nav-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .site-header .nav-links a {
+    padding: 8px 12px !important;
+    font-size: 0.88rem !important;
+  }
+
+  main {
+    padding: 14px 12px 36px !important;
+  }
+
+  /* Prevent iOS auto-zoom & make inputs/buttons thumb-friendly */
+  input.form-control,
+  select.form-control,
+  textarea.form-control,
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 44px !important;
+  }
+
+  button,
+  .btn,
+  a.btn,
+  .hero-actions a,
+  .hero-actions button {
+    min-height: 44px !important;
+  }
+
+  /* Homepage Hero & Bento */
+  .creative-hero {
+    padding: 26px 16px !important;
+    border-radius: 18px !important;
+  }
+
+  .creative-hero h1 {
+    font-size: clamp(1.65rem, 7vw, 2.3rem) !important;
+    line-height: 1.18 !important;
+  }
+
+  .hero-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .hero-actions a,
+  .hero-actions button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .bento-grid,
+  .bento-about,
+  .about-top,
+  .about-stats {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .bento-card {
+    padding: 18px 16px !important;
+  }
+
+  /* Auth, Register & Split Admin Login */
+  .auth-container {
+    padding: 10px 4px !important;
+  }
+
+  .auth-card,
+  .admin-login-card,
+  .login-card,
+  .split-card,
+  [class*="admin-split"],
+  [class*="register-card"] {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 20px 16px !important;
+    border-radius: 18px !important;
+  }
+
+  [class*="admin-left"],
+  [class*="split-left"],
+  [class*="admin-right"],
+  [class*="split-right"],
+  [class*="control-panel"],
+  [class*="form-panel"] {
+    width: 100% !important;
+    padding: 18px 14px !important;
+  }
+
+  .captcha-row,
+  .captcha-box,
+  [class*="captcha-wrap"] {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  /* Dashboard & 5-Step Application Form */
+  .dashboard-grid,
+  .workspace-grid,
+  .form-layout,
+  .wizard-layout,
+  .stepper-layout,
+  .form-grid,
+  .form-row,
+  .grid-2,
+  .grid-3,
+  [class*="two-col"],
+  [class*="three-col"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* Keep DOB Day / Month / Year on one clean row */
+  .dob-grid,
+  .dob-row,
+  [class*="dob-group"] {
+    display: grid !important;
+    grid-template-columns: 1fr 1.2fr 1.1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Horizontal scrollable step bar on mobile */
+  .step-tabs,
+  .stepper-nav,
+  .wizard-steps,
+  .admin-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .step-tabs > *,
+  .stepper-nav > *,
+  .wizard-steps > *,
+  .admin-tabs > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* Responsive tables on Admin & Student Dashboards */
+  table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  .table-responsive,
+  .table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Helpline floating widget */
+  .helpline-modal,
+  #helplineModal > div {
+    width: calc(100vw - 24px) !important;
+    max-width: 100% !important;
+    max-height: 82vh !important;
+    overflow-y: auto !important;
+  }
+}

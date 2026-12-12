@@ -38,6 +38,28 @@
         }
         .btn-emerald:hover { filter: brightness(1.08); transform: translateY(-1px); }
     </style>
+<!-- MOBILE_CSS_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v='4') }}">
+<!-- MOBILE_CSS_END -->
+<!-- THEME_V2_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme_v2.css', v='4') }}">
+<!-- THEME_V2_END -->
+<!-- REGISTER_BG_START -->
+<style>
+  html, body {
+    min-height: 100%;
+    background:
+      linear-gradient(180deg, rgba(6, 12, 28, 0.42) 0%, rgba(6, 12, 28, 0.60) 100%),
+      url("{{ url_for('static', filename='images/hero_campus.png', v='1') }}") center center / cover no-repeat fixed !important;
+  }
+  main, .auth-container { background: transparent !important; }
+  .auth-card, [class*="register-card"] {
+    background: rgba(6, 12, 28, 0.30) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+  }
+</style>
+<!-- REGISTER_BG_END -->
 </head>
 <body>
     <header class="site-header">
@@ -61,7 +83,13 @@
                 </div>
                 {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
                 {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
-                <form method="POST" action="/register">
+                <!-- ROLE_SWITCH_START -->
+<div class="login-role-switch">
+  <a href="/register" class="role-pill active">New Registration</a>
+  <a href="/user-login" class="role-pill">Student Login</a>
+</div>
+<!-- ROLE_SWITCH_END -->
+<form method="POST" action="/register">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <div class="reg-section">

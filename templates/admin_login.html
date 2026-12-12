@@ -73,6 +73,12 @@
   }
 </style>
 <!-- ADMIN_BG_END -->
+<!-- MOBILE_CSS_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v='4') }}">
+<!-- MOBILE_CSS_END -->
+<!-- THEME_V2_START -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme_v2.css', v='4') }}">
+<!-- THEME_V2_END -->
 </head>
 <body>
     <header class="site-header">
@@ -112,7 +118,13 @@
                     {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
                     {% if message %}<div class="alert alert-info">{{ message }}</div>{% endif %}
 
-                    <form method="POST" action="/admin-login">
+                    <!-- ROLE_SWITCH_START -->
+<div class="login-role-switch">
+  <a href="/user-login" class="role-pill">Student Login</a>
+  <a href="/admin-login" class="role-pill active">Admin Login</a>
+</div>
+<!-- ROLE_SWITCH_END -->
+<form method="POST" action="/admin-login">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-group">
                             <label for="admin_id">Admin ID</label>
