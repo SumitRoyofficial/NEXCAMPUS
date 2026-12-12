@@ -1,28 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 58" width="265" height="58" role="img" aria-label="NEXCAMPUS Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 58" width="280" height="58" role="img" aria-label="NEXCAMPUS Logo">
   <defs>
-    <linearGradient id="nexTechGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#818cf8"/>
-      <stop offset="100%" stop-color="#e879f9"/>
+    <linearGradient id="nexEmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
     </linearGradient>
-    <linearGradient id="nexFill" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.22"/>
+    <linearGradient id="nexBadgeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.24"/>
     </linearGradient>
   </defs>
 
-  <!-- Tech-Cube / Shield Emblem -->
-  <polygon points="28,5 50,17 50,41 28,53 6,41 6,17" fill="url(#nexFill)" stroke="url(#nexTechGrad)" stroke-width="2.4" stroke-linejoin="round"/>
-  <polyline points="6,17 28,29 50,17" fill="none" stroke="url(#nexTechGrad)" stroke-width="1.5" opacity="0.6"/>
-  <line x1="28" y1="29" x2="28" y2="53" stroke="url(#nexTechGrad)" stroke-width="1.5" opacity="0.45"/>
+  <!-- Rounded Glass Emblem -->
+  <rect x="4" y="6" width="46" height="46" rx="13" fill="url(#nexBadgeBg)" stroke="url(#nexEmGrad)" stroke-width="2.3"/>
+  <!-- Stylized Graduation Cap + Ribbon N -->
+  <polygon points="27,13 41,19.5 27,26 13,19.5" fill="url(#nexEmGrad)"/>
+  <path d="M18 42V29l18 13V29" fill="none" stroke="#f8fafc" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="25" r="2.2" fill="#34d399"/>
 
-  <!-- Bold Geometric N -->
-  <path d="M18 39V20l20 18V20" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="28" cy="5" r="3" fill="#22d3ee"/>
-  <circle cx="38" cy="20" r="2.4" fill="#e879f9"/>
-
-  <!-- Brand Wordmark -->
-  <text x="62" y="37" font-family="Sora, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="1.6" fill="#f8fafc">
-    NEX<tspan fill="url(#nexTechGrad)">CAMPUS</tspan>
+  <!-- Brand Wordmark + Tagline -->
+  <text x="62" y="37" font-family="Sora, Segoe UI, Arial, sans-serif" font-size="23" font-weight="800" letter-spacing="1.4" fill="#f8fafc">
+    NEX<tspan fill="url(#nexEmGrad)">CAMPUS</tspan>
   </text>
 </svg>

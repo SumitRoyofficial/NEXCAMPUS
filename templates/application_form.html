@@ -4,118 +4,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Application Form - NEXCAMPUS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10') }}">
     <style>
-        .wizard-shell {
-            max-width: 880px;
-            margin: 0 auto;
-        }
+        .wizard-shell { max-width: 1120px; margin: 0 auto; }
         .wizard-progress-wrap {
             background: rgba(255, 255, 255, 0.08);
             border-radius: 999px;
-            height: 8px;
-            margin-bottom: 1.25rem;
+            height: 7px;
+            margin-bottom: 1.35rem;
             overflow: hidden;
         }
         .wizard-progress-bar {
             height: 100%;
             width: 20%;
-            background: linear-gradient(90deg, #22d3ee, #818cf8, #e879f9);
+            background: linear-gradient(90deg, #10b981, #38bdf8);
             border-radius: 999px;
             transition: width 0.35s ease;
         }
-        .stepper-tabs {
+        .wizard-grid {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: 255px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .stepper-tabs {
+            display: flex;
+            flex-direction: column;
             gap: 0.65rem;
-            margin-bottom: 1.5rem;
+            position: sticky;
+            top: 90px;
         }
         .step-tab {
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(6, 12, 28, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.11);
             border-radius: 14px;
-            padding: 0.75rem 0.6rem;
-            text-align: center;
+            padding: 0.85rem 1rem;
+            text-align: left;
             cursor: pointer;
             transition: all 0.25s ease;
             color: #94a3b8;
-            font-size: 0.82rem;
+            font-size: 0.88rem;
             font-weight: 600;
         }
         .step-tab span {
             display: block;
-            font-family: 'Sora', sans-serif;
+            font-family: 'Outfit', sans-serif;
             font-size: 0.72rem;
-            color: #22d3ee;
-            margin-bottom: 0.2rem;
+            letter-spacing: 0.06em;
+            color: #34d399;
+            margin-bottom: 0.18rem;
         }
         .step-tab.active {
-            background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(129, 140, 248, 0.18));
-            border-color: rgba(34, 211, 238, 0.6);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.20));
+            border-color: rgba(56, 189, 248, 0.65);
             color: #f8fafc;
-            box-shadow: 0 8px 20px rgba(34, 211, 238, 0.15);
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.16);
+            transform: translateX(4px);
         }
         .wizard-step {
             display: none;
-            background: rgba(15, 23, 42, 0.62);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 24px;
+            background: rgba(6, 12, 28, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 22px;
             padding: 2rem;
-            backdrop-filter: blur(20px);
+            backdrop-filter: blur(18px);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
             animation: fadeUp 0.35s ease;
         }
-        .wizard-step.active {
-            display: block;
-        }
+        .wizard-step.active { display: block; }
         .step-heading {
             margin-bottom: 1.4rem;
             padding-bottom: 0.85rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .step-heading h2 {
-            font-size: 1.35rem;
-            margin-bottom: 0.25rem;
-        }
-        .step-heading p {
-            color: #94a3b8;
-            font-size: 0.86rem;
-        }
-        .form-row-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-        }
-        .optional-tag {
-            font-size: 0.74rem;
-            color: #22d3ee;
-            font-weight: 500;
-        }
-        .wizard-shell input[type="text"] {
-            text-transform: uppercase;
-        }
-        .wizard-nav {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-        @media (max-width: 768px) {
-            .stepper-tabs {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .form-row-3 {
-                grid-template-columns: 1fr;
-            }
-            .wizard-step {
-                padding: 1.35rem;
-            }
-            .wizard-nav {
-                flex-direction: column;
-            }
+        .step-heading h2 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .step-heading p { color: #94a3b8; font-size: 0.86rem; }
+        .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .optional-tag { font-size: 0.74rem; color: #38bdf8; font-weight: 500; }
+        .wizard-shell input[type="text"] { text-transform: uppercase; }
+        .wizard-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+        @media (max-width: 860px) {
+            .wizard-grid { grid-template-columns: 1fr; }
+            .stepper-tabs { position: static; display: grid; grid-template-columns: repeat(2, 1fr); }
+            .step-tab.active { transform: none; }
+            .form-row-3 { grid-template-columns: 1fr; }
+            .wizard-step { padding: 1.35rem; }
+            .wizard-nav { flex-direction: column; }
         }
     </style>
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
@@ -128,7 +105,7 @@
             <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
         </nav>
         <a href="/" class="logo-box" title="NEXCAMPUS Home">
-            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg', v='10') }}" alt="NEXCAMPUS Logo">
         </a>
     </header>
 
@@ -150,12 +127,13 @@
                 <div class="wizard-progress-bar" id="wizardProgress"></div>
             </div>
 
+            <div class="wizard-grid">
             <div class="stepper-tabs">
                 <div class="step-tab active" onclick="goToStep(0)"><span>STEP 01</span>Personal</div>
                 <div class="step-tab" onclick="goToStep(1)"><span>STEP 02</span>Academic</div>
                 <div class="step-tab" onclick="goToStep(2)"><span>STEP 03</span>Religion &amp; IDs</div>
                 <div class="step-tab" onclick="goToStep(3)"><span>STEP 04</span>Ration &amp; Voter</div>
-                <div class="step-tab" onclick="goToStep(4)"><span>STEP 05</span>Bank &amp; Submit</div>
+                <div class="step-tab" onclick="goToStep(4)"><span>STEP 05</span>Bank Details</div>
             </div>
 
             <form method="POST" action="/application-form" id="appWizardForm" novalidate>
@@ -171,27 +149,32 @@
                     <div class="form-row-3">
                         <div class="form-group">
                             <label for="full_name">Applicant Full Name</label>
-                            <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" required>
+                            <input type="text" id="full_name" name="full_name" class="form-control" value="{{ (form_data.get('full_name') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="father_name">Father's Name</label>
-                            <input type="text" id="father_name" name="father_name" class="form-control" value="{{ form_data.get('father_name', '') }}" required>
+                            <input type="text" id="father_name" name="father_name" class="form-control" value="{{ (form_data.get('father_name') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="mother_name">Mother's Name</label>
-                            <input type="text" id="mother_name" name="mother_name" class="form-control" value="{{ form_data.get('mother_name', '') }}" required>
+                            <input type="text" id="mother_name" name="mother_name" class="form-control" value="{{ (form_data.get('mother_name') or '') }}" required>
                         </div>
                     </div>
 
                     <div class="form-row-2">
                         <div class="form-group">
-                            <label for="dob">Date of Birth (Calendar)</label>
-                            <input type="date" id="dob" name="dob" class="form-control" value="{{ form_data.get('dob', '') }}" required>
+                            <label>Date of Birth</label>
+                            <input type="hidden" id="dob" name="dob" value="{{ (form_data.get('dob') or '') }}">
+                            <div style="display:grid; grid-template-columns:1fr 1.3fr 1.1fr; gap:0.5rem;">
+                                <select id="dob_day" class="form-control" required><option value="">DAY</option></select>
+                                <select id="dob_month" class="form-control" required><option value="">MONTH</option></select>
+                                <select id="dob_year" class="form-control" required><option value="">YEAR</option></select>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label for="caste_category">Caste Category</label>
                             <select id="caste_category" name="caste_category" class="form-control" required>
-                                {% set selected_caste = form_data.get('caste_category', '') %}
+                                {% set selected_caste = (form_data.get('caste_category') or '') %}
                                 <option value="">-- SELECT CASTE CATEGORY --</option>
                                 {% for c in ['GENERAL', 'OBC-A', 'OBC-B', 'SC', 'ST', 'EWS', 'OTHER'] %}
                                 <option value="{{ c }}" {% if selected_caste == c %}selected{% endif %}>{{ c }}</option>
@@ -202,7 +185,7 @@
 
                     <div class="form-group">
                         <label for="address">Permanent Address</label>
-                        <textarea id="address" name="address" rows="2" class="form-control" style="text-transform:uppercase; resize:vertical;" placeholder="WRITE YOUR FULL ADDRESS (HOUSE NO, STREET, VILLAGE/TOWN, POST OFFICE, AREA / LANDMARK)" required>{{ form_data.get('address', '') }}</textarea>
+                        <textarea id="address" name="address" rows="2" class="form-control" style="text-transform:uppercase; resize:vertical;" placeholder="WRITE YOUR FULL ADDRESS (HOUSE NO, STREET, VILLAGE/TOWN, POST OFFICE, AREA / LANDMARK)" required>{{ (form_data.get('address') or '') }}</textarea>
                     </div>
                     <div class="form-row-3">
                         <div class="form-group">
@@ -219,7 +202,7 @@
                         </div>
                         <div class="form-group">
                             <label for="pin_code">Permanent PIN Code</label>
-                            <input type="text" id="pin_code" name="pin_code" class="form-control" maxlength="6" placeholder="6 DIGITS" value="{{ form_data.get('pin_code', '') }}" required>
+                            <input type="text" id="pin_code" name="pin_code" class="form-control" maxlength="6" placeholder="6 DIGITS" value="{{ (form_data.get('pin_code') or '') }}" required>
                         </div>
                     </div>
                     <div style="margin: 1rem 0 0.8rem; padding: 0.75rem 1rem; border-radius: 12px; background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);">
@@ -230,7 +213,7 @@
                     </div>
                     <div class="form-group">
                         <label for="comm_address">Communication Address</label>
-                        <textarea id="comm_address" name="comm_address" rows="2" class="form-control" style="text-transform:uppercase; resize:vertical;" placeholder="WRITE COMMUNICATION ADDRESS" required>{{ form_data.get('comm_address', '') }}</textarea>
+                        <textarea id="comm_address" name="comm_address" rows="2" class="form-control" style="text-transform:uppercase; resize:vertical;" placeholder="WRITE COMMUNICATION ADDRESS" required>{{ (form_data.get('comm_address') or '') }}</textarea>
                     </div>
                     <div class="form-row-3">
                         <div class="form-group">
@@ -247,7 +230,7 @@
                         </div>
                         <div class="form-group">
                             <label for="comm_pin_code">Communication PIN Code</label>
-                            <input type="text" id="comm_pin_code" name="comm_pin_code" class="form-control" maxlength="6" placeholder="6 DIGITS" value="{{ form_data.get('comm_pin_code', '') }}" required>
+                            <input type="text" id="comm_pin_code" name="comm_pin_code" class="form-control" maxlength="6" placeholder="6 DIGITS" value="{{ (form_data.get('comm_pin_code') or '') }}" required>
                         </div>
                     </div>
                     <div class="wizard-nav">
@@ -266,22 +249,22 @@
                     <div class="form-row-2">
                         <div class="form-group">
                             <label for="student_id">Student ID</label>
-                            <input type="text" id="student_id" name="student_id" class="form-control" placeholder="ENTER STUDENT ID" value="{{ form_data.get('student_id', '') }}" required>
+                            <input type="text" id="student_id" name="student_id" class="form-control" placeholder="ENTER STUDENT ID" value="{{ (form_data.get('student_id') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="college_name">College Name</label>
-                            <input type="text" id="college_name" name="college_name" class="form-control" placeholder="ENTER COLLEGE NAME" value="{{ form_data.get('college_name', '') }}" required>
+                            <input type="text" id="college_name" name="college_name" class="form-control" placeholder="ENTER COLLEGE NAME" value="{{ (form_data.get('college_name') or '') }}" required>
                         </div>
                     </div>
 
                     <div class="form-row-2">
                         <div class="form-group">
                             <label for="hs_reg_no">Higher Secondary Registration Number</label>
-                            <input type="text" id="hs_reg_no" name="hs_reg_no" class="form-control" value="{{ form_data.get('hs_reg_no', '') }}" required>
+                            <input type="text" id="hs_reg_no" name="hs_reg_no" class="form-control" value="{{ (form_data.get('hs_reg_no') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="hs_roll_no">Higher Secondary Roll Number</label>
-                            <input type="text" id="hs_roll_no" name="hs_roll_no" class="form-control" value="{{ form_data.get('hs_roll_no', '') }}" required>
+                            <input type="text" id="hs_roll_no" name="hs_roll_no" class="form-control" value="{{ (form_data.get('hs_roll_no') or '') }}" required>
                         </div>
                     </div>
 
@@ -302,7 +285,7 @@
                         <div class="form-group">
                             <label for="student_religion">Student Religion</label>
                             <select id="student_religion" name="student_religion" class="form-control" required>
-                                {% set sr = form_data.get('student_religion', '') %}
+                                {% set sr = (form_data.get('student_religion') or '') %}
                                 <option value="">-- SELECT --</option>
                                 {% for r in ['HINDUISM', 'ISLAM', 'CHRISTIANITY', 'SIKHISM', 'BUDDHISM', 'JAINISM', 'OTHER'] %}
                                 <option value="{{ r }}" {% if sr == r %}selected{% endif %}>{{ r }}</option>
@@ -312,7 +295,7 @@
                         <div class="form-group">
                             <label for="father_religion">Father's Religion</label>
                             <select id="father_religion" name="father_religion" class="form-control" required>
-                                {% set fr = form_data.get('father_religion', '') %}
+                                {% set fr = (form_data.get('father_religion') or '') %}
                                 <option value="">-- SELECT --</option>
                                 {% for r in ['HINDUISM', 'ISLAM', 'CHRISTIANITY', 'SIKHISM', 'BUDDHISM', 'JAINISM', 'OTHER'] %}
                                 <option value="{{ r }}" {% if fr == r %}selected{% endif %}>{{ r }}</option>
@@ -322,7 +305,7 @@
                         <div class="form-group">
                             <label for="mother_religion">Mother's Religion</label>
                             <select id="mother_religion" name="mother_religion" class="form-control" required>
-                                {% set mr = form_data.get('mother_religion', '') %}
+                                {% set mr = (form_data.get('mother_religion') or '') %}
                                 <option value="">-- SELECT --</option>
                                 {% for r in ['HINDUISM', 'ISLAM', 'CHRISTIANITY', 'SIKHISM', 'BUDDHISM', 'JAINISM', 'OTHER'] %}
                                 <option value="{{ r }}" {% if mr == r %}selected{% endif %}>{{ r }}</option>
@@ -334,30 +317,30 @@
                     <div class="form-row-3">
                         <div class="form-group">
                             <label for="student_aadhaar">Student Aadhaar Number</label>
-                            <input type="text" id="student_aadhaar" name="student_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ form_data.get('student_aadhaar', '') }}" required>
+                            <input type="text" id="student_aadhaar" name="student_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ (form_data.get('student_aadhaar') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="father_aadhaar">Father's Aadhaar Number</label>
-                            <input type="text" id="father_aadhaar" name="father_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ form_data.get('father_aadhaar', '') }}" required>
+                            <input type="text" id="father_aadhaar" name="father_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ (form_data.get('father_aadhaar') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="mother_aadhaar">Mother's Aadhaar Number</label>
-                            <input type="text" id="mother_aadhaar" name="mother_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ form_data.get('mother_aadhaar', '') }}" required>
+                            <input type="text" id="mother_aadhaar" name="mother_aadhaar" class="form-control" maxlength="12" placeholder="12 DIGITS" value="{{ (form_data.get('mother_aadhaar') or '') }}" required>
                         </div>
                     </div>
 
                     <div class="form-row-3">
                         <div class="form-group">
                             <label for="student_pan">Student PAN Card</label>
-                            <input type="text" id="student_pan" name="student_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ form_data.get('student_pan', '') }}" required>
+                            <input type="text" id="student_pan" name="student_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ (form_data.get('student_pan') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="father_pan">Father's PAN Card</label>
-                            <input type="text" id="father_pan" name="father_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ form_data.get('father_pan', '') }}" required>
+                            <input type="text" id="father_pan" name="father_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ (form_data.get('father_pan') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="mother_pan">Mother's PAN Card</label>
-                            <input type="text" id="mother_pan" name="mother_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ form_data.get('mother_pan', '') }}" required>
+                            <input type="text" id="mother_pan" name="mother_pan" class="form-control" maxlength="10" placeholder="ABCDE1234F" value="{{ (form_data.get('mother_pan') or '') }}" required>
                         </div>
                     </div>
 
@@ -377,30 +360,30 @@
                     <div class="form-row-3">
                         <div class="form-group">
                             <label for="student_ration_card">Student Ration Card Number</label>
-                            <input type="text" id="student_ration_card" name="student_ration_card" class="form-control" value="{{ form_data.get('student_ration_card', '') }}" required>
+                            <input type="text" id="student_ration_card" name="student_ration_card" class="form-control" value="{{ (form_data.get('student_ration_card') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="father_ration_card">Father's Ration Card Number</label>
-                            <input type="text" id="father_ration_card" name="father_ration_card" class="form-control" value="{{ form_data.get('father_ration_card', '') }}" required>
+                            <input type="text" id="father_ration_card" name="father_ration_card" class="form-control" value="{{ (form_data.get('father_ration_card') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="mother_ration_card">Mother's Ration Card Number</label>
-                            <input type="text" id="mother_ration_card" name="mother_ration_card" class="form-control" value="{{ form_data.get('mother_ration_card', '') }}" required>
+                            <input type="text" id="mother_ration_card" name="mother_ration_card" class="form-control" value="{{ (form_data.get('mother_ration_card') or '') }}" required>
                         </div>
                     </div>
 
                     <div class="form-row-3">
                         <div class="form-group">
                             <label for="student_voter_id">Student Voter ID <span class="optional-tag">(Optional)</span></label>
-                            <input type="text" id="student_voter_id" name="student_voter_id" class="form-control" placeholder="OPTIONAL" value="{{ form_data.get('student_voter_id', '') }}">
+                            <input type="text" id="student_voter_id" name="student_voter_id" class="form-control" placeholder="OPTIONAL" value="{{ (form_data.get('student_voter_id') or '') }}">
                         </div>
                         <div class="form-group">
                             <label for="father_voter_id">Father's Voter ID</label>
-                            <input type="text" id="father_voter_id" name="father_voter_id" class="form-control" placeholder="ENTER VOTER ID" value="{{ form_data.get('father_voter_id', '') }}" required>
+                            <input type="text" id="father_voter_id" name="father_voter_id" class="form-control" placeholder="ENTER VOTER ID" value="{{ (form_data.get('father_voter_id') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="mother_voter_id">Mother's Voter ID</label>
-                            <input type="text" id="mother_voter_id" name="mother_voter_id" class="form-control" placeholder="ENTER VOTER ID" value="{{ form_data.get('mother_voter_id', '') }}" required>
+                            <input type="text" id="mother_voter_id" name="mother_voter_id" class="form-control" placeholder="ENTER VOTER ID" value="{{ (form_data.get('mother_voter_id') or '') }}" required>
                         </div>
                     </div>
 
@@ -419,23 +402,48 @@
 
                     <div class="form-row-2">
                         <div class="form-group">
-                            <label for="bank_name">Bank Name</label>
-                            <input type="text" id="bank_name" name="bank_name" class="form-control" value="{{ form_data.get('bank_name', '') }}" required>
+                            <label for="bank_select">Bank Name</label>
+                            <input type="hidden" id="bank_name" name="bank_name" value="{{ (form_data.get('bank_name') or '') }}">
+                            <select id="bank_select" class="form-control" required>
+                                <option value="">-- SELECT BANK --</option>
+                                <option value="STATE BANK OF INDIA">STATE BANK OF INDIA (SBI)</option>
+                                <option value="HDFC BANK">HDFC BANK</option>
+                                <option value="ICICI BANK">ICICI BANK</option>
+                                <option value="AXIS BANK">AXIS BANK</option>
+                                <option value="PUNJAB NATIONAL BANK">PUNJAB NATIONAL BANK (PNB)</option>
+                                <option value="BANK OF BARODA">BANK OF BARODA</option>
+                                <option value="CANARA BANK">CANARA BANK</option>
+                                <option value="UNION BANK OF INDIA">UNION BANK OF INDIA</option>
+                                <option value="BANK OF INDIA">BANK OF INDIA</option>
+                                <option value="INDIAN BANK">INDIAN BANK</option>
+                                <option value="CENTRAL BANK OF INDIA">CENTRAL BANK OF INDIA</option>
+                                <option value="INDIAN OVERSEAS BANK">INDIAN OVERSEAS BANK</option>
+                                <option value="UCO BANK">UCO BANK</option>
+                                <option value="KOTAK MAHINDRA BANK">KOTAK MAHINDRA BANK</option>
+                                <option value="INDUSIND BANK">INDUSIND BANK</option>
+                                <option value="YES BANK">YES BANK</option>
+                                <option value="IDBI BANK">IDBI BANK</option>
+                                <option value="FEDERAL BANK">FEDERAL BANK</option>
+                                <option value="BANDHAN BANK">BANDHAN BANK</option>
+                                <option value="INDIA POST PAYMENTS BANK">INDIA POST PAYMENTS BANK</option>
+                                <option value="OTHER">OTHER (ENTER MANUALLY)</option>
+                            </select>
+                            <input type="text" id="bank_other" class="form-control" style="display:none; margin-top:0.5rem;" placeholder="ENTER YOUR BANK NAME">
                         </div>
                         <div class="form-group">
                             <label for="branch_name">Branch Name</label>
-                            <input type="text" id="branch_name" name="branch_name" class="form-control" value="{{ form_data.get('branch_name', '') }}" required>
+                            <input type="text" id="branch_name" name="branch_name" class="form-control" value="{{ (form_data.get('branch_name') or '') }}" required>
                         </div>
                     </div>
 
                     <div class="form-row-2">
                         <div class="form-group">
                             <label for="bank_account_no">Bank Account Number</label>
-                            <input type="text" id="bank_account_no" name="bank_account_no" class="form-control" value="{{ form_data.get('bank_account_no', '') }}" required>
+                            <input type="text" id="bank_account_no" name="bank_account_no" class="form-control" value="{{ (form_data.get('bank_account_no') or '') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="ifsc_code">IFSC Code</label>
-                            <input type="text" id="ifsc_code" name="ifsc_code" class="form-control" maxlength="11" placeholder="SBIN0001234" value="{{ form_data.get('ifsc_code', '') }}" required>
+                            <input type="text" id="ifsc_code" name="ifsc_code" class="form-control" maxlength="11" placeholder="SBIN0001234" value="{{ (form_data.get('ifsc_code') or '') }}" required>
                         </div>
                     </div>
 
@@ -445,6 +453,7 @@
                     </div>
                 </div>
             </form>
+            </div>
         </div>
     </main>
 
@@ -464,12 +473,27 @@
         const progress = document.getElementById('wizardProgress');
 
         function validateStep(stepIdx) {
-            const inputs = steps[stepIdx].querySelectorAll('input[required], select[required]');
+            const inputs = steps[stepIdx].querySelectorAll('input[required], select[required], textarea[required]');
             for (const el of inputs) {
+                el.setCustomValidity('');
+                if (el.tagName !== 'SELECT' && el.value.trim().toUpperCase() === 'NONE') {
+                    el.setCustomValidity('Please enter a valid value (cannot be NONE).');
+                    el.reportValidity();
+                    return false;
+                }
                 if (!el.reportValidity()) return false;
             }
             return true;
         }
+
+        function applyActiveStep(idx) {
+            steps.forEach((s, i) => s.classList.toggle('active', i === idx));
+            tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+            const stepInput = document.getElementById('currentStepInput');
+            if (stepInput) stepInput.value = idx;
+            progress.style.width = ((idx + 1) * 20) + '%';
+        }
+        applyActiveStep(currentStep);
 
         function goToStep(index) {
             if (index > currentStep) {
@@ -477,20 +501,19 @@
                     if (!validateStep(i)) return;
                 }
             }
-            steps[currentStep].classList.remove('active');
-            tabs[currentStep].classList.remove('active');
             currentStep = index;
-            steps[currentStep].classList.add('active');
-            tabs[currentStep].classList.add('active');
-            progress.style.width = ((currentStep + 1) * 20) + '%';
+            applyActiveStep(currentStep);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function validateCurrentStep() {
+            if (typeof syncDob === 'function') syncDob();
+            if (typeof syncBank === 'function') syncBank();
+            return validateStep(currentStep);
+        }
+
         function nextStep() {
-            const inputs = steps[currentStep].querySelectorAll('input[required], select[required]');
-            for (const el of inputs) {
-                if (!el.reportValidity()) return;
-            }
+            if (!validateStep(currentStep)) return;
             if (currentStep < steps.length - 1) goToStep(currentStep + 1);
         }
 
@@ -498,53 +521,6 @@
             if (currentStep > 0) goToStep(currentStep - 1);
         }
 
-        document.querySelectorAll('.wizard-shell input[type="text"]').forEach((input) => {
-            input.value = input.value.toUpperCase();
-            input.addEventListener('input', function () {
-                const pos = this.selectionStart;
-                this.value = this.value.toUpperCase();
-                this.setSelectionRange(pos, pos);
-            });
-        });
-
-        const cStateEl = document.getElementById("comm_state");
-        const cDistEl = document.getElementById("comm_district");
-        const savedCState = "{{ form_data.get('comm_state', '') }}";
-        const savedCDistrict = "{{ form_data.get('comm_district', '') }}";
-        Object.keys(stateDistricts).forEach((st) => {
-            const o = document.createElement("option");
-            o.value = st; o.textContent = st;
-            if (st === savedCState) o.selected = true;
-            cStateEl.appendChild(o);
-        });
-        function populateCommDistricts(preselect) {
-            const st = cStateEl.value;
-            const target = preselect !== undefined ? preselect : savedCDistrict;
-            cDistEl.innerHTML = '<option value="">-- SELECT DISTRICT --</option>';
-            (stateDistricts[st] || []).forEach((d) => {
-                const o = document.createElement("option");
-                o.value = d; o.textContent = d;
-                if (d === target) o.selected = true;
-                cDistEl.appendChild(o);
-            });
-            if (st && st !== "OTHER") {
-                const o = document.createElement("option");
-                o.value = "OTHER"; o.textContent = "OTHER";
-                if (target === "OTHER") o.selected = true;
-                cDistEl.appendChild(o);
-            }
-        }
-        populateCommDistricts();
-        function copyPermanentAddress() {
-            if (document.getElementById("sameAsPermanent").checked) {
-                document.getElementById("comm_address").value = document.getElementById("address").value.toUpperCase();
-                cStateEl.value = stateEl.value;
-                populateCommDistricts(distEl.value);
-                document.getElementById("comm_pin_code").value = document.getElementById("pin_code").value;
-            }
-        }
-    </script>
-    <script>
         const stateDistricts = {
             "WEST BENGAL": ["ALIPURDUAR","BANKURA","BIRBHUM","COOCH BEHAR","DAKSHIN DINAJPUR","DARJEELING","HOOGHLY","HOWRAH","JALPAIGURI","JHARGRAM","KALIMPONG","KOLKATA","MALDA","MURSHIDABAD","NADIA","NORTH 24 PARGANAS","PASCHIM BARDHAMAN","PASCHIM MEDINIPUR","PURBA BARDHAMAN","PURBA MEDINIPUR","PURULIA","SOUTH 24 PARGANAS","UTTAR DINAJPUR"],
             "ANDHRA PRADESH": ["ANANTAPUR","CHITTOOR","EAST GODAVARI","GUNTUR","KRISHNA","KURNOOL","VISAKHAPATNAM"],
@@ -568,16 +544,29 @@
             "UTTARAKHAND": ["DEHRADUN","HARIDWAR","NAINITAL"],
             "OTHER": ["OTHER"]
         };
+
         const stateEl = document.getElementById("state");
         const distEl = document.getElementById("district");
-        const savedState = "{{ form_data.get('state', '') }}";
-        const savedDistrict = "{{ form_data.get('district', '') }}";
+        const savedState = {{ (form_data.get('state') or '')|tojson }};
+        const savedDistrict = {{ (form_data.get('district') or '')|tojson }};
+
+        const cStateEl = document.getElementById("comm_state");
+        const cDistEl = document.getElementById("comm_district");
+        const savedCState = {{ (form_data.get('comm_state') or '')|tojson }};
+        const savedCDistrict = {{ (form_data.get('comm_district') or '')|tojson }};
+
         Object.keys(stateDistricts).forEach((st) => {
-            const o = document.createElement("option");
-            o.value = st; o.textContent = st;
-            if (st === savedState) o.selected = true;
-            stateEl.appendChild(o);
+            const o1 = document.createElement("option");
+            o1.value = st; o1.textContent = st;
+            if (st === savedState) o1.selected = true;
+            stateEl.appendChild(o1);
+
+            const o2 = document.createElement("option");
+            o2.value = st; o2.textContent = st;
+            if (st === savedCState) o2.selected = true;
+            cStateEl.appendChild(o2);
         });
+
         function populateDistricts() {
             const st = stateEl.value;
             distEl.innerHTML = '<option value="">-- SELECT DISTRICT --</option>';
@@ -594,10 +583,125 @@
                 distEl.appendChild(o);
             }
         }
+
+        function populateCommDistricts(preselect) {
+            const st = cStateEl.value;
+            const target = preselect !== undefined ? preselect : savedCDistrict;
+            cDistEl.innerHTML = '<option value="">-- SELECT DISTRICT --</option>';
+            (stateDistricts[st] || []).forEach((d) => {
+                const o = document.createElement("option");
+                o.value = d; o.textContent = d;
+                if (d === target) o.selected = true;
+                cDistEl.appendChild(o);
+            });
+            if (st && st !== "OTHER") {
+                const o = document.createElement("option");
+                o.value = "OTHER"; o.textContent = "OTHER";
+                if (target === "OTHER") o.selected = true;
+                cDistEl.appendChild(o);
+            }
+        }
+
+        function copyPermanentAddress() {
+            if (document.getElementById("sameAsPermanent").checked) {
+                document.getElementById("comm_address").value = document.getElementById("address").value.toUpperCase();
+                cStateEl.value = stateEl.value;
+                populateCommDistricts(distEl.value);
+                document.getElementById("comm_pin_code").value = document.getElementById("pin_code").value;
+            }
+        }
+
         populateDistricts();
+
+        const bankHidden = document.getElementById("bank_name");
+        const bankSelect = document.getElementById("bank_select");
+        const bankOther = document.getElementById("bank_other");
+        function syncBank() {
+            if (bankSelect.value === "OTHER") {
+                bankOther.style.display = "block";
+                bankOther.required = true;
+                bankHidden.value = bankOther.value.trim().toUpperCase();
+            } else {
+                bankOther.style.display = "none";
+                bankOther.required = false;
+                bankHidden.value = bankSelect.value;
+            }
+        }
+        const savedBank = (bankHidden.value || "").trim().toUpperCase();
+        if (savedBank) {
+            const match = Array.from(bankSelect.options).some(o => o.value === savedBank);
+            if (match) {
+                bankSelect.value = savedBank;
+            } else {
+                bankSelect.value = "OTHER";
+                bankOther.value = savedBank;
+            }
+        }
+        syncBank();
+        bankSelect.addEventListener("change", syncBank);
+        bankOther.addEventListener("input", syncBank);
+
+        const dobHidden = document.getElementById("dob");
+        const dobDay = document.getElementById("dob_day");
+        const dobMonth = document.getElementById("dob_month");
+        const dobYear = document.getElementById("dob_year");
+        const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+        months.forEach((m, i) => {
+            const o = document.createElement("option");
+            o.value = String(i + 1).padStart(2, "0");
+            o.textContent = m;
+            dobMonth.appendChild(o);
+        });
+        for (let y = 2015; y >= 1950; y--) {
+            const o = document.createElement("option");
+            o.value = String(y); o.textContent = String(y);
+            dobYear.appendChild(o);
+        }
+        function fillDobDays(preselect) {
+            const y = parseInt(dobYear.value || "2000", 10);
+            const m = parseInt(dobMonth.value || "1", 10);
+            const maxD = new Date(y, m, 0).getDate();
+            const cur = preselect || dobDay.value;
+            dobDay.innerHTML = '<option value="">DAY</option>';
+            for (let d = 1; d <= maxD; d++) {
+                const v = String(d).padStart(2, "0");
+                const o = document.createElement("option");
+                o.value = v; o.textContent = v;
+                if (v === cur) o.selected = true;
+                dobDay.appendChild(o);
+            }
+        }
+        function syncDob() {
+            if (dobYear.value && dobMonth.value && dobDay.value) {
+                dobHidden.value = `${dobYear.value}-${dobMonth.value}-${dobDay.value}`;
+            } else {
+                dobHidden.value = "";
+            }
+        }
+        const savedDob = (dobHidden.value || "").split("-");
+        if (savedDob.length === 3) {
+            dobYear.value = savedDob[0];
+            dobMonth.value = savedDob[1];
+            fillDobDays(savedDob[2]);
+        } else {
+            fillDobDays();
+        }
+        [dobYear, dobMonth].forEach(el => el.addEventListener("change", () => { fillDobDays(); syncDob(); }));
+        dobDay.addEventListener("change", syncDob);
+        populateCommDistricts();
+
+        document.querySelectorAll('.wizard-shell input[type="text"]').forEach((input) => {
+            input.value = input.value.toUpperCase();
+            input.addEventListener('input', function () {
+                const pos = this.selectionStart;
+                this.setCustomValidity(''); this.value = this.value.toUpperCase();
+                this.setSelectionRange(pos, pos);
+            });
+        });
+
         document.querySelectorAll('.wizard-shell textarea').forEach((ta) => {
             ta.value = ta.value.toUpperCase();
-            ta.addEventListener('input', function() { this.value = this.value.toUpperCase(); });
+            ta.addEventListener('input', function () { this.setCustomValidity(''); this.value = this.value.toUpperCase(); });
         });
     </script>
     <script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>

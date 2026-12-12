@@ -4,9 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Dashboard - NEXCAMPUS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        .dash-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .dash-layout { grid-template-columns: 1fr; }
+        }
+        .dash-col { display: flex; flex-direction: column; gap: 1.5rem; }
+        .profile-head {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-bottom: 1.1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .avatar-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #10b981, #0ea5e9);
+            color: #030914;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .kv-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.52rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.88rem;
+        }
+        .kv-row:last-child { border-bottom: none; }
+        .kv-label { color: #94a3b8; }
+        .kv-val { color: #f8fafc; font-weight: 600; text-align: right; word-break: break-word; }
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981, #0ea5e9);
+            color: #030914;
+            font-weight: 700;
+            border: none;
+        }
+        .btn-emerald:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -18,7 +70,7 @@
             <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
         </nav>
         <a href="/" class="logo-box" title="NEXCAMPUS Home">
-            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg', v='10') }}" alt="NEXCAMPUS Logo">
         </a>
     </header>
 
@@ -41,89 +93,91 @@
         </div>
         {% endif %}
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">Application Status</div>
-                <div class="stat-value" style="font-size: 1.25rem; margin-top: 0.6rem;">
-                    {{ application['status'] if application else 'Not Submitted' }}
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Reference Number</div>
-                <div class="stat-value" style="font-size: 1.1rem; margin-top: 0.6rem;">
-                    {{ application['reference_number'] if application else 'Pending' }}
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Caste Category</div>
-                <div class="stat-value" style="font-size: 1.2rem; margin-top: 0.6rem;">
-                    {{ application['caste_category'] if application and application['caste_category'] else 'Pending' }}
-                </div>
-            </div>
-        </div>
-
-        <div class="feature-grid" style="margin-bottom: 2rem;">
-            <div class="panel-card">
-                <h2 style="font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem;">User Profile</h2>
-                <p style="color: #cbd5e1; line-height: 1.8; font-size: 0.94rem;">
-                    <strong>Full Name:</strong> {{ user['full_name'] }}<br>
-                    <strong>User ID:</strong> {{ user['user_id'] }}<br>
-                    <strong>Phone:</strong> {{ user['phone'] }}<br>
-                    <strong>Gmail:</strong> {{ user['gmail'] }}<br>
-                    <strong>Registered On:</strong> {{ user['created_at'] }}
-                </p>
-            </div>
-
-            <div class="panel-card">
-                <h2 style="font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem;">Application Actions</h2>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-
-                    {% if form_completed %}
-                    <a href="/document-upload" class="btn btn-secondary">2. Upload PDF Documents (Unlocked)</a>
-                    {% else %}
-                    <p class="field-hint">Complete and submit the Application Form above to unlock Document Upload.</p>
-                    {% endif %}
-
-                    {% if application and application['status'] != 'Draft' %}
-                    <a href="/download-application" class="btn btn-secondary">Download Application Form (PDF)</a>
-                    {% endif %}
-
-                    {% if application and application['status'] == 'Approved' %}
-                    <a href="/download-approved-application" class="btn btn-accent">Download Approved Application</a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <section class="panel-card">
-            <div class="panel-header">
-                <h2>Notifications</h2>
-            </div>
-            {% if notifications %}
-                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                    {% for n in notifications %}
-                    <div class="alert alert-info" style="margin-bottom: 0;">
-                        <strong>{{ n['subject'] or 'NEXCAMPUS Update' }}</strong><br>
-                        <span>{{ n['message'] }}</span>
-                        <div style="font-size: 0.76rem; opacity: 0.75; margin-top: 0.3rem;">{{ n['created_at'] }}</div>
+        <div class="dash-layout">
+            <!-- Left Sidebar: Profile & Password -->
+            <div class="dash-col">
+                <section class="panel-card">
+                    <div class="profile-head">
+                        <div class="avatar-circle">{{ user['full_name'][:1]|upper }}</div>
+                        <div>
+                            <div style="font-family:'Outfit',sans-serif; font-weight:700; font-size:1.05rem;">{{ user['full_name'] }}</div>
+                            <div style="font-size:0.82rem; color:#34d399;">{{ user['user_id'] }}</div>
+                        </div>
                     </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <p style="color: #94a3b8; font-size: 0.92rem;">No notifications yet. Your application updates will appear here.</p>
-            {% endif %}
-        </section>
+                    <div class="kv-row"><span class="kv-label">Phone</span><span class="kv-val">{{ user['phone'] }}</span></div>
+                    <div class="kv-row"><span class="kv-label">Gmail</span><span class="kv-val">{{ user['gmail'] }}</span></div>
+                    <div class="kv-row"><span class="kv-label">Status</span><span class="kv-val">{{ user['approval_status'] }}</span></div>
+                    <div class="kv-row"><span class="kv-label">Registered</span><span class="kv-val">{{ user['created_at'] }}</span></div>
+                </section>
 
-        <section class="panel-card" style="margin-top: 1.5rem;">
-            <div class="panel-header"><h2>Change Password</h2></div>
-            <form method="POST" action="/change-password" class="form-row-2" style="align-items: end;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="form-group" style="margin-bottom:0;"><label for="cur_pw">Current Password</label><input type="password" id="cur_pw" name="current_password" class="form-control" required></div>
-                <div class="form-group" style="margin-bottom:0;"><label for="new_pw">New Password (8+ chars)</label><input type="password" id="new_pw" name="new_password" class="form-control" minlength="8" required></div>
-                <div class="form-group" style="margin-bottom:0;"><label for="conf_pw">Confirm New Password</label><input type="password" id="conf_pw" name="confirm_password" class="form-control" minlength="8" required></div>
-                <div><button type="submit" class="btn btn-secondary btn-full">Update Password</button></div>
-            </form>
-        </section>
+                <section class="panel-card">
+                    <h2 style="font-family:'Outfit',sans-serif; font-size:1.1rem; margin-bottom:1rem;">Change Password</h2>
+                    <form method="POST" action="/change-password" style="display:flex; flex-direction:column; gap:0.8rem;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group" style="margin-bottom:0;"><label for="cur_pw">Current Password</label><input type="password" id="cur_pw" name="current_password" class="form-control" required></div>
+                        <div class="form-group" style="margin-bottom:0;"><label for="new_pw">New Password (8+ chars)</label><input type="password" id="new_pw" name="new_password" class="form-control" minlength="8" required></div>
+                        <div class="form-group" style="margin-bottom:0;"><label for="conf_pw">Confirm New Password</label><input type="password" id="conf_pw" name="confirm_password" class="form-control" minlength="8" required></div>
+                        <button type="submit" class="btn btn-secondary btn-full" style="margin-top:0.3rem;">Update Password</button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Right Main Hub: Status, Actions & Notifications -->
+            <div class="dash-col">
+                <div class="stats-grid" style="margin-bottom:0;">
+                    <div class="stat-card">
+                        <div class="stat-label">Application Status</div>
+                        <div class="stat-value" style="font-size:1.15rem; margin-top:0.5rem;">{{ application['status'] if application else 'Not Submitted' }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Reference Number</div>
+                        <div class="stat-value" style="font-size:1.05rem; margin-top:0.5rem;">{{ application['reference_number'] if application else 'Pending' }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Caste Category</div>
+                        <div class="stat-value" style="font-size:1.15rem; margin-top:0.5rem;">{{ application['caste_category'] if application and application['caste_category'] else 'Pending' }}</div>
+                    </div>
+                </div>
+
+                <section class="panel-card">
+                    <h2 style="font-family:'Outfit',sans-serif; margin-bottom:1rem;">Application Actions</h2>
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        <a href="/application-form" class="btn btn-emerald">1. Fill / Edit Application Form</a>
+
+                        {% if form_completed %}
+                        <a href="/document-upload" class="btn btn-secondary">2. Upload PDF Documents (Unlocked)</a>
+                        {% else %}
+                        <p class="field-hint">Complete and save all 5 steps of the Application Form above to unlock Document Upload.</p>
+                        {% endif %}
+
+                        {% if application and application['status'] != 'Draft' %}
+                        <a href="/download-application" class="btn btn-secondary">Download Application Form (PDF)</a>
+                        {% endif %}
+
+                        {% if application and application['status'] == 'Approved' %}
+                        <a href="/download-approved-application" class="btn btn-accent">Download Approved Application</a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-header"><h2>Notifications</h2></div>
+                    {% if notifications %}
+                        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                            {% for n in notifications %}
+                            <div class="alert alert-info" style="margin-bottom:0;">
+                                <strong>{{ n['subject'] or 'NEXCAMPUS Update' }}</strong><br>
+                                <span>{{ n['message'] }}</span>
+                                <div style="font-size:0.76rem; opacity:0.75; margin-top:0.3rem;">{{ n['created_at'] }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color:#94a3b8; font-size:0.92rem;">No notifications yet. Your application updates will appear here.</p>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
     </main>
 
     <footer class="site-footer">

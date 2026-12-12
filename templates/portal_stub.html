@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }} - NEXCAMPUS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
 </head>
 <body>
     <header class="site-header">
@@ -14,7 +14,7 @@
             <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
         </nav>
         <a href="/" class="logo-box" title="NEXCAMPUS Home">
-            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg', v='10') }}" alt="NEXCAMPUS Logo">
         </a>
     </header>
 

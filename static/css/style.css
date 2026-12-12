@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
 
 :root {
     --bg-dark: #040711;
@@ -21,11 +21,12 @@
 
 html {
     scroll-behavior: smooth;
+    font-size: 16.5px;
 }
 
 body {
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    background-color: var(--bg-dark);
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    background-color: #030714;
     color: var(--text-main);
     min-height: 100vh;
     display: flex;
@@ -33,34 +34,48 @@ body {
     overflow-x: hidden;
     position: relative;
     background-image:
-        radial-gradient(ellipse 65% 45% at 12% 10%, rgba(16, 185, 129, 0.22), transparent 60%),
-        radial-gradient(ellipse 60% 50% at 88% 18%, rgba(139, 92, 246, 0.26), transparent 60%),
-        radial-gradient(ellipse 55% 45% at 80% 85%, rgba(236, 72, 153, 0.18), transparent 60%),
-        radial-gradient(ellipse 60% 50% at 18% 85%, rgba(34, 211, 238, 0.20), transparent 60%),
-        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(14, 165, 233, 0.28), transparent 65%),
+        radial-gradient(ellipse 60% 50% at 10% 25%, rgba(16, 185, 129, 0.22), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 35%, rgba(99, 102, 241, 0.26), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 50% 95%, rgba(6, 182, 212, 0.20), transparent 62%);
+    background-size: 100% 100%;
     background-attachment: fixed;
 }
 
 body::before {
     content: "";
     position: fixed;
-    inset: -20%;
-    z-index: -1;
+    inset: -25%;
+    z-index: -2;
     pointer-events: none;
     background:
-        radial-gradient(circle at 30% 40%, rgba(34, 211, 238, 0.12), transparent 45%),
-        radial-gradient(circle at 70% 60%, rgba(232, 121, 249, 0.10), transparent 45%);
-    animation: auroraShift 14s ease-in-out infinite alternate;
+        radial-gradient(circle at 22% 28%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 78% 26%, rgba(99, 102, 241, 0.22), transparent 44%),
+        radial-gradient(circle at 45% 78%, rgba(16, 185, 129, 0.18), transparent 45%);
+    filter: blur(55px);
+    animation: auroraShift 20s ease-in-out infinite alternate;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(1.5px 1.5px at 15% 20%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 72% 18%, rgba(56, 189, 248, 0.45), transparent),
+        radial-gradient(2px 2px at 42% 62%, rgba(52, 211, 153, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 85% 74%, rgba(129, 140, 248, 0.40), transparent),
+        radial-gradient(1.5px 1.5px at 25% 84%, rgba(255, 255, 255, 0.28), transparent);
+    background-size: 380px 380px;
+    opacity: 0.6;
 }
 
 @keyframes auroraShift {
-    0% {
-        transform: translate3d(-2%, -2%, 0) scale(1);
-    }
-    100% {
-        transform: translate3d(2%, 2%, 0) scale(1.06);
-    }
+    0% { transform: translate3d(-3%, -2%, 0) scale(1); }
+    50% { transform: translate3d(3%, 2%, 0) scale(1.07); }
+    100% { transform: translate3d(-1%, 3%, 0) scale(1.03); }
 }
 
 /* Header & Top-Right Logo */
@@ -175,8 +190,8 @@ main {
 }
 
 .hero-card h1 {
-    font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+    font-size: clamp(2.25rem, 5.2vw, 3.65rem);
     font-weight: 700;
     line-height: 1.15;
     margin-bottom: 1rem;
@@ -282,7 +297,7 @@ main {
 }
 
 .auth-header h1 {
-    font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
     font-size: 1.85rem;
     margin-bottom: 0.4rem;
 }
@@ -325,7 +340,7 @@ main {
 
 .form-control:focus {
     border-color: var(--accent-cyan);
-    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28);
 }
 
 .input-with-btn {
@@ -405,7 +420,7 @@ main {
     border-radius: 12px;
     background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(129, 140, 248, 0.15));
     border: 1px dashed rgba(34, 211, 238, 0.45);
-    font-family: 'Space Grotesk', monospace;
+    font-family: 'Outfit', monospace;
     font-size: 1.15rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -484,7 +499,7 @@ main {
 }
 
 .dashboard-top h1 {
-    font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
     font-size: 1.9rem;
 }
 
@@ -518,7 +533,7 @@ main {
 }
 
 .stat-value {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 2rem;
     font-weight: 700;
     margin-top: 0.35rem;
@@ -544,7 +559,7 @@ main {
 }
 
 .panel-header h2 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 1.3rem;
 }
 
@@ -678,7 +693,7 @@ main {
 }
 
 .about-section h2 {
-    font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
     font-size: 1.75rem;
     margin-bottom: 0.75rem;
     color: #0f172a;
@@ -742,7 +757,7 @@ main {
 }
 
 .footer-credit {
-    font-family: 'Outfit', 'Segoe UI', sans-serif;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
     font-size: 0.96rem;
     font-weight: 500;
     letter-spacing: 0.03em;
@@ -804,4 +819,9 @@ main {
     .footer-credit {
         font-size: 0.86rem;
     }
+}
+
+select.form-control option {
+    background-color: #0b1220;
+    color: #f8fafc;
 }

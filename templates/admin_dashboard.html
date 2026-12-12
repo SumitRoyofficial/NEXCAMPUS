@@ -4,16 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - NEXCAMPUS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
+        .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.35rem; }
+        .admin-tab-btn {
+            padding: 0.6rem 1.15rem; border-radius: 12px; font-family: 'Outfit', sans-serif;
+            font-size: 0.88rem; font-weight: 600; cursor: pointer; color: #cbd5e1;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease;
+        }
+        .admin-tab-btn.active {
+            color: #030914; background: linear-gradient(135deg, #34d399, #38bdf8); border-color: transparent;
+        }
+        .admin-tab-panel { display: none; }
+        .admin-tab-panel.active { display: block; }
         .filter-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.15rem; }
         .filter-pill { padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; text-decoration: none; color: #cbd5e1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease; }
-        .filter-pill:hover, .filter-pill.active { color: #040711; background: linear-gradient(135deg, #22d3ee, #818cf8); border-color: transparent; }
+        .filter-pill:hover, .filter-pill.active { color: #030914; background: linear-gradient(135deg, #34d399, #38bdf8); border-color: transparent; }
         .reset-inline { display: flex; gap: 0.25rem; align-items: center; }
-        .reset-inline input { width: 96px; padding: 0.28rem 0.45rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); background: rgba(4,7,17,0.8); color: #f8fafc; font-size: 0.74rem; }
+        .reset-inline input { width: 105px; padding: 0.28rem 0.45rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); background: rgba(4,7,17,0.8); color: #f8fafc; font-size: 0.74rem; }
+        .btn-emerald { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #030914; font-weight: 700; border: none; }
+        .btn-emerald:hover { filter: brightness(1.08); }
     </style>
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
     <header class="site-header">
@@ -23,35 +36,46 @@
             <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0.45rem 0.85rem;">Logout</button></form>
         </nav>
         <a href="/" class="logo-box" title="NEXCAMPUS Home">
-            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg', v='10') }}" alt="NEXCAMPUS Logo">
         </a>
     </header>
     <main>
         <div class="dashboard-top">
             <div>
-                <span class="badge badge-admin">{{ admin_role|upper }} ADMIN</span>
+                <span class="badge" style="border-color:rgba(52,211,153,0.4); color:#34d399;">{{ admin_role|upper }} ADMIN</span>
                 <h1>Admin Control Center</h1>
-                
             </div>
-            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;"><a href="/admin/download-backup" class="btn btn-primary">Download DB Backup</a><form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-secondary">Logout</button></form></div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                <a href="/admin/download-backup" class="btn btn-emerald">Download DB Backup</a>
+                <form method="POST" action="/logout" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-secondary">Logout</button></form>
+            </div>
         </div>
+
         {% if status_msg %}<div class="alert alert-success">{{ status_msg }}</div>{% endif %}
         {% if error_msg %}<div class="alert alert-error">{{ error_msg }}</div>{% endif %}
-        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
             <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">{{ stats.total_users }}</div></div>
             <div class="stat-card"><div class="stat-label">Approved Users</div><div class="stat-value" style="color:#86efac;">{{ stats.approved_users }}</div></div>
             <div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-value" style="color:#fde047;">{{ stats.pending_apps }}</div></div>
-            <div class="stat-card"><div class="stat-label">Approved Apps</div><div class="stat-value" style="color:#22d3ee;">{{ stats.approved_apps }}</div></div>
-            <div class="stat-card"><div class="stat-label">Active Sessions</div><div class="stat-value" style="color:#e879f9;">{{ stats.active_sessions }}</div></div>
+            <div class="stat-card"><div class="stat-label">Approved Apps</div><div class="stat-value" style="color:#38bdf8;">{{ stats.approved_apps }}</div></div>
+            <div class="stat-card"><div class="stat-label">Active Sessions</div><div class="stat-value" style="color:#34d399;">{{ stats.active_sessions }}</div></div>
             <div class="stat-card"><div class="stat-label">Blocked / Rejected</div><div class="stat-value" style="color:#fca5a5;">{{ stats.blocked_users }}</div></div>
         </div>
-        <section class="panel-card" style="margin-bottom: 1.75rem;">
+
+        <div class="admin-tabs">
+            <button type="button" class="admin-tab-btn active" onclick="showAdminTab('users', this)">Users &amp; Applications ({{ users|length }})</button>
+            <button type="button" class="admin-tab-btn" onclick="showAdminTab('admins', this)">Admin Accounts ({{ admins|length }}/2)</button>
+            <button type="button" class="admin-tab-btn" onclick="showAdminTab('logs', this)">Login &amp; IP Audit ({{ history_logs|length }})</button>
+        </div>
+
+        <section id="tab-users" class="panel-card admin-tab-panel active">
             <div class="panel-header">
                 <h2>Registered Users &amp; Applications</h2>
                 <form method="GET" action="/admin-portal" class="search-form">
                     {% if app_filter %}<input type="hidden" name="status" value="{{ app_filter }}">{% endif %}
-                    <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search Name, User ID, Phone, Gmail, Ref No...">
-                    <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.1rem;">Search</button>
+                    <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search Name, ID, Phone, Gmail, Ref...">
+                    <button type="submit" class="btn btn-emerald" style="padding: 0.6rem 1.1rem;">Search</button>
                     {% if search or app_filter %}<a href="/admin-portal" class="btn btn-secondary" style="padding: 0.6rem 1rem;">Reset</a>{% endif %}
                 </form>
             </div>
@@ -64,21 +88,20 @@
             </div>
             <div class="table-wrapper">
                 <table class="data-table">
-                    <thead><tr><th>Applicant &amp; User ID</th><th>Contact</th><th>Account Status</th><th>Application &amp; Ref No.</th><th>Session, Last Login / Logout &amp; IP</th><th>Admin Actions</th></tr></thead>
+                    <thead><tr><th>Applicant</th><th>Contact</th><th>Status &amp; Ref No.</th><th>Session &amp; IP</th><th>Admin Actions</th></tr></thead>
                     <tbody>
                         {% for u in users %}
                         <tr>
-                            <td><strong>{{ u['full_name'] }}</strong><br><span style="font-size:0.8rem; color:#22d3ee;">{{ u['user_id'] }}</span><br><span style="font-size:0.74rem; color:#94a3b8;">Reg: {{ u['created_at'] }}</span></td>
+                            <td><strong>{{ u['full_name'] }}</strong><br><span style="font-size:0.8rem; color:#38bdf8;">{{ u['user_id'] }}</span><br><span style="font-size:0.74rem; color:#94a3b8;">{{ u['created_at'] }}</span></td>
                             <td>{{ u['phone'] }}<br><span style="font-size:0.8rem; color:#cbd5e1;">{{ u['gmail'] }}</span> <span class="status-pill {{ 'pill-green' if u['gmail_verified'] else 'pill-gray' }}" style="font-size:0.68rem; padding:0.15rem 0.45rem;">{{ 'Verified' if u['gmail_verified'] else 'Unverified' }}</span></td>
                             <td>
-                                {% if u['approval_status'] == 'Approved' %}<span class="status-pill pill-green">Approved</span>
-                                {% elif u['approval_status'] == 'Suspended' %}<span class="status-pill pill-yellow">Suspended</span>
+                                {% if u['approval_status'] == 'Approved' %}<span class="status-pill pill-green">Acct: Approved</span>
+                                {% elif u['approval_status'] == 'Suspended' %}<span class="status-pill pill-yellow">Acct: Suspended</span>
                                 {% else %}<span class="status-pill pill-red">{{ u['approval_status'] }}</span>{% endif %}
-                            </td>
-                            <td>
+                                <br>
                                 {% set live_status = u['live_app_status'] or u['application_status'] %}
-                                <span class="status-pill {{ 'pill-green' if live_status == 'Approved' else ('pill-red' if live_status == 'Rejected' else 'pill-yellow') }}">{{ live_status }}</span>
-                                <br><span style="font-size:0.75rem; color:#94a3b8;">Ref: {{ u['reference_number'] or '-' }}</span>
+                                <span class="status-pill {{ 'pill-green' if live_status == 'Approved' else ('pill-red' if live_status == 'Rejected' else 'pill-yellow') }}" style="margin-top:0.25rem; display:inline-block;">App: {{ live_status }}</span>
+                                <br><span style="font-size:0.74rem; color:#94a3b8;">Ref: {{ u['reference_number'] or '-' }}</span>
                             </td>
                             <td style="font-size:0.78rem; color:#cbd5e1;">
                                 {% if u['is_active_session'] %}<span class="status-pill pill-green">Active</span>{% else %}<span class="status-pill pill-gray">Offline</span>{% endif %}
@@ -87,17 +110,13 @@
                             <td>
                                 <div class="action-group" style="margin-bottom: 0.4rem;">
                                     <a href="/admin/application/{{ u['user_id'] }}" class="btn-sm btn-approve" style="text-decoration:none;">Review App</a>
-                                    {% if u['approval_status'] != 'Approved' %}<form method="POST" action="/admin/user-action/{{ u['user_id'] }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve"><button type="submit" class="btn-sm btn-approve">Approve</button></form>{% endif %}
-                                    {% if u['approval_status'] != 'Suspended' %}<form method="POST" action="/admin/user-action/{{ u['user_id'] }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="suspend"><button type="submit" class="btn-sm btn-suspend">Suspend</button></form>{% endif %}
-                                    {% if u['is_active_session'] %}<form method="POST" action="/admin/user-action/{{ u['user_id'] }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="terminate_session"><button type="submit" class="btn-sm btn-reject">End Session</button></form>{% endif %}
-                                    <form method="POST" action="/admin/user-action/{{ u['user_id'] }}" onsubmit="return confirm('Delete user {{ u['user_id'] }} permanently?');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><button type="submit" class="btn-sm btn-danger">Delete</button></form>
+                                    {% if u['approval_status'] != 'Approved' %}<form method="POST" action="/admin/user-action/{{ u['user_id'] }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve"><button type="submit" class="btn-sm btn-approve">Approve</button></form>{% endif %}
+                                    {% if u['approval_status'] != 'Suspended' %}<form method="POST" action="/admin/user-action/{{ u['user_id'] }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="suspend"><button type="submit" class="btn-sm btn-suspend">Suspend</button></form>{% endif %}
+                                    {% if u['is_active_session'] %}<form method="POST" action="/admin/user-action/{{ u['user_id'] }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="terminate_session"><button type="submit" class="btn-sm btn-reject">End Session</button></form>{% endif %}
+                                    <form method="POST" action="/admin/user-action/{{ u['user_id'] }}" onsubmit="return confirm('Delete user {{ u['user_id'] }} permanently?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><button type="submit" class="btn-sm btn-danger">Delete</button></form>
                                 </div>
                                 <form method="POST" action="/admin/user-action/{{ u['user_id'] }}" class="reset-inline">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="action" value="reset_password">
                                     <input type="password" name="new_password" placeholder="New pass (8+)" minlength="8" required>
                                     <button type="submit" class="btn-sm btn-suspend">Reset Pass</button>
@@ -105,13 +124,14 @@
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="6" style="text-align:center; color: #94a3b8; padding: 2rem;">No matching users found.</td></tr>
+                        <tr><td colspan="5" style="text-align:center; color: #94a3b8; padding: 2rem;">No matching users found.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </section>
-        <section class="panel-card" style="margin-bottom: 1.75rem;">
+
+        <section id="tab-admins" class="panel-card admin-tab-panel">
             <div class="panel-header"><h2>Admin Accounts ({{ admins|length }} / 2 Maximum)</h2></div>
             <div class="table-wrapper" style="margin-bottom: 1.25rem;">
                 <table class="data-table">
@@ -125,15 +145,16 @@
             </div>
             {% if admin_role == 'primary' and admins|length < 2 %}
             <form method="POST" action="/admin/create-backup" class="form-row-2" style="align-items: end;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group" style="margin-bottom:0;"><label for="backup_admin_id">Backup Admin ID</label><input type="text" id="backup_admin_id" name="admin_id" class="form-control" placeholder="e.g., admin2" required></div>
                 <div class="form-group" style="margin-bottom:0;"><label for="backup_full_name">Full Name</label><input type="text" id="backup_full_name" name="full_name" class="form-control" placeholder="Backup Admin Name" required></div>
                 <div class="form-group" style="margin-bottom:0;"><label for="backup_password">Password (min 8 chars)</label><input type="password" id="backup_password" name="password" class="form-control" placeholder="Strong password" required></div>
-                <div><button type="submit" class="btn btn-accent btn-full">Create Backup Admin (Max 2)</button></div>
+                <div><button type="submit" class="btn btn-emerald btn-full">Create Backup Admin (Max 2)</button></div>
             </form>
             {% elif admins|length >= 2 %}<p class="field-hint">Maximum limit of 2 Admin accounts reached. No third Admin account can be created.</p>{% endif %}
         </section>
-        <section class="panel-card">
+
+        <section id="tab-logs" class="panel-card admin-tab-panel">
             <div class="panel-header"><h2>Login, Logout &amp; IP Address Monitoring (Latest 25)</h2></div>
             <div class="table-wrapper">
                 <table class="data-table">
@@ -150,6 +171,14 @@
     <footer class="site-footer">
         <div class="footer-banner"><p class="footer-credit"><span class="footer-label">Presented by:</span> <span class="footer-highlight">DR. SUDHIR CHANDRA SUR INSTITUTE OF TECHNOLOGY AND SPORTS COMPLEX's 1st Year B.Tech in CSE Section D Students</span></p></div>
     </footer>
+    <script>
+        function showAdminTab(name, btn) {
+            document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+        }
+    </script>
     <script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEXCAMPUS - Next-Gen College Registration & Verification Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10') }}">
     <style>
         .creative-hero {
             text-align: center;
@@ -108,7 +108,7 @@
         }
         .metric-chip strong {
             display: block;
-            font-family: 'Sora', sans-serif;
+            font-family: 'Outfit', sans-serif;
             font-size: 1.05rem;
             color: #22d3ee;
         }
@@ -141,7 +141,7 @@
             position: absolute;
             top: 1.1rem;
             right: 1.35rem;
-            font-family: 'Sora', sans-serif;
+            font-family: 'Outfit', sans-serif;
             font-size: 2rem;
             font-weight: 800;
             color: rgba(255, 255, 255, 0.05);
@@ -310,7 +310,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         .helpline-head strong {
-            font-family: 'Sora', sans-serif;
+            font-family: 'Outfit', sans-serif;
             font-size: 0.92rem;
             color: #f8fafc;
         }
@@ -425,7 +425,30 @@
         }
 
     </style>
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
+    <style>
+        body {
+            background-image:
+                linear-gradient(180deg, rgba(3, 7, 20, 0.18) 0%, rgba(3, 7, 20, 0.34) 100%),
+                url("{{ url_for('static', filename='images/hero_campus.png', v='2') }}") !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
+        }
+        body::before, body::after {
+            display: none !important;
+        }
+        .bento-about {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        .creative-hero, .hero-card, .bento-card, .about-top {
+            background: rgba(6, 12, 28, 0.26) !important;
+            backdrop-filter: blur(4px) !important;
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -437,7 +460,7 @@
             
         </nav>
         <a href="/" class="logo-box" title="NEXCAMPUS Home">
-            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg', v='10') }}" alt="NEXCAMPUS Logo">
         </a>
     </header>
 
@@ -445,7 +468,7 @@
                 <section class="creative-hero">
             
             <h1>Welcome to <span class="gradient-text">NEXCAMPUS</span></h1>
-            <p style="font-family: 'Sora', sans-serif; font-size: 1.15rem; font-weight: 700; color: #22d3ee; margin: -0.35rem auto 0.85rem; letter-spacing: 0.02em;">Smart student onboarding, built for today</p>
+            <p style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: #22d3ee; margin: -0.35rem auto 0.85rem; letter-spacing: 0.02em;">Smart student onboarding, built for today</p>
             <p>
                 A smart, paperless registration and document verification portal built as a student project for fast, secure admissions.
             </p>
@@ -463,7 +486,6 @@
                     Admin Login
                 </a>
             </div>
-            
         </section>
 
         <section id="about" class="bento-about">
@@ -482,7 +504,7 @@
                         <span>Paperless</span>
                     </div>
                     <div class="metric-chip">
-                        <strong>4-Step</strong>
+                        <strong>5-Step</strong>
                         <span>Smart Form</span>
                     </div>
                     <div class="metric-chip">
@@ -511,7 +533,7 @@
                     <div class="icon-bubble" style="color:#34d399; border-color:rgba(52,211,153,0.4);">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
                     </div>
-                    <h3>4-Step Block-Letter Wizard</h3>
+                    <h3>5-Step Block-Letter Wizard</h3>
                     <p>Interactive step-by-step form for Student ID, College Name, DOB calendar, family IDs, and bank details.</p>
                     <div class="tag-row">
                         <span class="mini-tag">Auto Uppercase</span>

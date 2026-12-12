@@ -4,8 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New User Registration - NEXCAMPUS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg', v='10') }}">
+    <style>
+        .reg-card { max-width: 740px; width: 100%; margin: 0 auto; }
+        .reg-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 1.25rem 1.35rem;
+            margin-bottom: 1.15rem;
+        }
+        .reg-section-title {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #34d399;
+            margin-bottom: 0.95rem;
+        }
+        .otp-code-input {
+            text-align: center;
+            letter-spacing: 0.45rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981, #0ea5e9);
+            color: #030914;
+            font-weight: 700;
+            border: none;
+        }
+        .btn-emerald:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -16,64 +48,77 @@
             <a href="/register" class="active">Register</a>
         </nav>
         <a href="/" class="logo-box" title="NEXCAMPUS Home">
-            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg') }}" alt="NEXCAMPUS Logo">
+            <img src="{{ url_for('static', filename='images/nexcampus_logo.svg', v='10') }}" alt="NEXCAMPUS Logo">
         </a>
     </header>
     <main>
-        <div class="auth-container auth-container-wide">
+        <div class="auth-container reg-card">
             <div class="auth-card">
                 <div class="auth-header">
                     <span class="badge">NEW APPLICANT</span>
                     <h1>Create Your Account</h1>
-                    <p>Verify your Gmail address with a 6-digit OTP to register</p>
+                    <p>Complete your student profile and verify your Gmail with a 6-digit OTP</p>
                 </div>
                 {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
                 {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
                 <form method="POST" action="/register">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="form-group">
-                        <label for="full_name">Applicant Full Name</label>
-                        <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" placeholder="Enter your full name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="user_id">User ID</label>
-                        <input type="text" id="user_id" name="user_id" class="form-control" value="{{ form_data.get('user_id', '') }}" placeholder="Choose a unique User ID (min 4 characters, no spaces)" required>
-                    </div>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label for="reg_password">Password</label>
-                            <div class="password-wrapper">
-                                <input type="password" id="reg_password" name="password" class="form-control" placeholder="Min 8 characters" required>
-                                <button type="button" class="toggle-password" onclick="togglePassword('reg_password', this)">Show</button>
+
+                    <div class="reg-section">
+                        <div class="reg-section-title">01. Account Identity</div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="full_name">Applicant Full Name</label>
+                                <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="user_id">User ID</label>
+                                <input type="text" id="user_id" name="user_id" class="form-control" value="{{ form_data.get('user_id', '') }}" placeholder="4-30 chars (no spaces)" required>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="reg_confirm_password">Confirm Password</label>
-                            <div class="password-wrapper">
-                                <input type="password" id="reg_confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
-                                <button type="button" class="toggle-password" onclick="togglePassword('reg_confirm_password', this)">Show</button>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="reg_password">Password</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="reg_password" name="password" class="form-control" placeholder="Min 8 characters" required>
+                                    <button type="button" class="toggle-password" onclick="togglePassword('reg_password', this)">Show</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="reg_confirm_password">Confirm Password</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="reg_confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+                                    <button type="button" class="toggle-password" onclick="togglePassword('reg_confirm_password', this)">Show</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" name="phone" class="form-control" value="{{ form_data.get('phone', '') }}" placeholder="10-digit mobile number" maxlength="10" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="gmail">Gmail Address</label>
-                        <div class="input-with-btn">
-                            <input type="email" id="gmail" name="gmail" class="form-control" value="{{ form_data.get('gmail', '') }}" placeholder="yourname@gmail.com" required>
-                            <button type="button" id="btn-gmail-otp" class="btn-otp" onclick="sendGmailOtp()">Send OTP</button>
+
+                    <div class="reg-section">
+                        <div class="reg-section-title">02. Contact &amp; Gmail Verification</div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" class="form-control" value="{{ form_data.get('phone', '') }}" placeholder="10-digit mobile number" maxlength="10" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gmail">Gmail Address</label>
+                                <div class="input-with-btn">
+                                    <input type="email" id="gmail" name="gmail" class="form-control" value="{{ form_data.get('gmail', '') }}" placeholder="yourname@gmail.com" required>
+                                    <button type="button" id="btn-gmail-otp" class="btn-otp" onclick="sendGmailOtp()">Send OTP</button>
+                                </div>
+                                <p id="gmail-otp-status" class="field-hint"></p>
+                            </div>
                         </div>
-                        <p id="gmail-otp-status" class="field-hint"></p>
+                        {% if otp_required %}
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="gmail_otp">6-Digit Gmail OTP</label>
+                            <input type="text" id="gmail_otp" name="gmail_otp" class="form-control otp-code-input" maxlength="6" placeholder="------" required>
+                        </div>
+                        {% endif %}
                     </div>
-                    {% if otp_required %}
-                    <div class="form-group">
-                        <label for="gmail_otp">Gmail OTP</label>
-                        <input type="text" id="gmail_otp" name="gmail_otp" class="form-control" maxlength="6" placeholder="Enter 6-digit Gmail OTP" required>
-                    </div>
-                    {% endif %}
-                    <button type="submit" class="btn btn-accent btn-full">Verify Gmail OTP &amp; Register</button>
+
+                    <button type="submit" class="btn btn-emerald btn-full">Verify Gmail OTP &amp; Register</button>
                 </form>
                 <div class="auth-footer-links"><p>Already registered? <a href="/user-login">Go to User Login</a></p></div>
             </div>

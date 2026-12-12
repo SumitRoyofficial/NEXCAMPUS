@@ -5,6 +5,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.graphics.shapes import Drawing, Rect, Polygon, PolyLine, Circle
 
 import config
 
@@ -20,6 +21,15 @@ def _status_badge_paragraph(status, styles):
     if status == "Submitted":
         return Paragraph('<font color="#2563eb"><b>Submitted (Awaiting Review)</b></font>', normal)
     return Paragraph('<font color="#64748b">Not Uploaded</font>', normal)
+
+
+def _nexcampus_logo_drawing():
+    d = Drawing(36, 36)
+    d.add(Rect(1, 1, 34, 34, rx=8, ry=8, fillColor=colors.HexColor("#0b172a"), strokeColor=colors.HexColor("#34d399"), strokeWidth=1.6))
+    d.add(Polygon([18, 29, 28, 24, 18, 19, 8, 24], fillColor=colors.HexColor("#38bdf8"), strokeWidth=0))
+    d.add(PolyLine([11.5, 7.5, 11.5, 17, 24.5, 7.5, 24.5, 17], strokeColor=colors.white, strokeWidth=2.1))
+    d.add(Circle(27.5, 20, 1.5, fillColor=colors.HexColor("#34d399"), strokeWidth=0))
+    return d
 
 
 def generate_application_pdf(user, application, doc_statuses, doc_names, approved_mode=False):
@@ -70,9 +80,23 @@ def generate_application_pdf(user, application, doc_statuses, doc_names, approve
 
     elements = []
 
+    brand_cell = Table(
+        [[
+            _nexcampus_logo_drawing(),
+            Paragraph("<b>NEXCAMPUS</b><br/><font size=8.5 color='#94a3b8'>Next-Gen College Registration &amp; Verification Portal</font>",
+                      ParagraphStyle("HdrL", parent=styles["Normal"], fontSize=16, textColor=colors.white)),
+        ]],
+        colWidths=[14 * mm, 91 * mm],
+    )
+    brand_cell.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
     header_data = [[
-        Paragraph("<b>NEXCAMPUS</b><br/><font size=9 color='#94a3b8'>Next-Gen College Registration &amp; Verification Portal</font>",
-                  ParagraphStyle("HdrL", parent=styles["Normal"], fontSize=16, textColor=colors.white)),
+        brand_cell,
         Paragraph(
             f"<b>Ref No:</b> {application['reference_number']}<br/>"
             f"<b>Status:</b> {application['status']}<br/>"

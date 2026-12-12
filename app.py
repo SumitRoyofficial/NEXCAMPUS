@@ -595,11 +595,13 @@ def application_form():
         posted = {c: request.form.get(c, "").strip().upper() for c in step_cols[current_step]}
         if current_step == 0:
             posted["dob"] = request.form.get("dob", "").strip()
-        merged = decrypt_app_row(existing) if existing else {"full_name": user["full_name"].upper()}
+        merged = {k: ("" if v is None else v) for k, v in (decrypt_app_row(existing) if existing else {"full_name": user["full_name"].upper()}).items()}
         merged.update(posted)
 
         if not all(posted[k] for k in step_req[current_step]):
             error = f"Please fill in all required fields in Step 0{current_step + 1}."
+        elif any(posted[k] == "NONE" for k in step_req[current_step]):
+            error = "'NONE' is not allowed. Please enter real details in all required fields."
         elif current_step == 0 and posted["caste_category"] not in ALLOWED_CASTES:
             error = "Please select a valid Caste Category from the list."
         elif current_step == 0 and (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", posted["dob"]) or not ("1950-01-01" <= posted["dob"] <= "2015-12-31")):
@@ -638,7 +640,7 @@ def application_form():
         conn.close()
         return render_template("application_form.html", form_data=merged, form_completed=form_completed, read_only=read_only, error=error, saved_msg=None, active_step=active_step)
 
-    form_data = decrypt_app_row(existing) if existing else {"full_name": user["full_name"].upper()}
+    form_data = {k: ("" if v is None else v) for k, v in (decrypt_app_row(existing) if existing else {"full_name": user["full_name"].upper()}).items()}
     conn.close()
     return render_template("application_form.html", form_data=form_data, form_completed=form_completed, read_only=read_only, error=error, saved_msg=saved_msg, active_step=active_step)
 
